@@ -25,6 +25,7 @@ namespace NexusOS.BLL.Services
             return query.Select(s => new CatDepartmentModel
             {
                 Id = s.Id,
+                ManagerId = s.ManagerId,
                 DepartmentCode = s.DepartmentCode,
                 DepartmentName = s.DepartmentName,
                 Note = s.Note,

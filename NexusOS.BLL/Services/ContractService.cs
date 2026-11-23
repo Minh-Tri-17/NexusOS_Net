@@ -25,6 +25,8 @@ namespace NexusOS.BLL.Services
             return query.Select(s => new ContractModel
             {
                 Id = s.Id,
+                EmployeeId = s.EmployeeId,
+                ContractTypeId = s.ContractTypeId,
                 ContractCode = s.ContractCode,
                 ContractName = s.ContractName,
                 StartDate = s.StartDate,

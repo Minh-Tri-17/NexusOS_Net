@@ -25,6 +25,7 @@ namespace NexusOS.BLL.Services
             return query.Select(s => new CatProvinceModel
             {
                 Id = s.Id,
+                CountryId = s.CountryId,
                 ProvinceCode = s.ProvinceCode,
                 ProvinceName = s.ProvinceName,
                 Note = s.Note,

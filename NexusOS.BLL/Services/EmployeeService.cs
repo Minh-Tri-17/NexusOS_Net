@@ -25,6 +25,12 @@ namespace NexusOS.BLL.Services
             return query.Select(s => new EmployeeModel
             {
                 Id = s.Id,
+                DepartmentId = s.DepartmentId,
+                JobTitleId = s.JobTitleId,
+                StoreId = s.StoreId,
+                CountryId = s.CountryId,
+                ProvinceId = s.ProvinceId,
+                WardId = s.WardId,
                 EmployeeCode = s.EmployeeCode,
                 EmployeeName = s.EmployeeName,
                 Gender = s.Gender,
