@@ -31,6 +31,7 @@ namespace NexusOS.BLL.Services
                     Username = "director100",
                     Email = "director.manager@nexusost.com",
                     PasswordHash = PasswordHasher.HashPassword("Director2026!#"),
+                    UserStatus = UserStatus.Active.ToString()
                 },
                 new  User
                 {
@@ -38,6 +39,7 @@ namespace NexusOS.BLL.Services
                     Username = "hr200",
                     Email = "hr.manager@nexusost.com",
                     PasswordHash = PasswordHasher.HashPassword("HRManager2026!#"),
+                    UserStatus = UserStatus.Active.ToString()
                 },
                 new  User
                 {
@@ -45,6 +47,7 @@ namespace NexusOS.BLL.Services
                     Username = "emp300",
                     Email = "emp.john@nexusost.com",
                     PasswordHash = PasswordHasher.HashPassword("Employee2026!#"),
+                    UserStatus = UserStatus.Active.ToString()
                 },
             };
 

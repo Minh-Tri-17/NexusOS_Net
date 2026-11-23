@@ -23,6 +23,7 @@
   "InternalServerError": "Đã xảy ra lỗi máy chủ nội bộ. Vui lòng thử lại sau.",
   "Forbidden": "Bạn không có quyền thực hiện thao tác này.",
   "FileNotFound": "Không tìm thấy tệp hoặc tệp trống.",
+  "MailNotFound": "Không tìm thấy tài khoản gắn với địa chỉ email này.",
 
   "AuthSuccess": "Đăng nhập thành công.",
   "AuthFailure": "Đăng nhập thất bại.",

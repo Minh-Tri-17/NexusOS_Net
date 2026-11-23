@@ -54,13 +54,10 @@ namespace NexusOS.API.Filters
             }
 
             var requiredPermission = ResolveRequiredPermission(context);
-            if (string.IsNullOrWhiteSpace(requiredPermission))
-                return;
 
-            var hasPermission = await _permissionService.HasPermission(userId, requiredPermission);
-
-            // Kiểm tra quyền của người dùng trả về lỗi 403 (Forbidden) nếu không đủ quyền.
-            if (!hasPermission)
+            // Chặn truy cập (trả về 403) nếu Action không ánh xạ được quyền hợp lệ hoặc người dùng không đủ quyền.
+            if (string.IsNullOrWhiteSpace(requiredPermission)
+                || !await _permissionService.HasPermission(userId, requiredPermission))
             {
                 context.Result = new ObjectResult(APIResults<object>.Failure(_localizer[Messages.Forbidden]))
                 {
@@ -75,19 +72,24 @@ namespace NexusOS.API.Filters
                 .OfType<HasPermissionAttribute>()
                 .LastOrDefault()?.Permission;
 
-            // Trả về ngay quyền được cấu hình tường minh (nếu có).
-            if (!string.IsNullOrWhiteSpace(explicitPermission))
-                return explicitPermission;
-
             // Loại bỏ các endpoint không phải là Controller API
             if (context.ActionDescriptor is not ControllerActionDescriptor descriptor)
-                return null;
+                return explicitPermission;
 
-            // Bỏ qua kiểm tra quyền nếu Action không nằm trong danh sách phân quyền động.
+            // Nếu gắn [HasPermission("Role.View")] trực tiếp trên Action hoặc Controller thì trả về ngay
+            if (!string.IsNullOrWhiteSpace(explicitPermission) && explicitPermission.Contains('.'))
+                return explicitPermission;
+
+            // Nếu không nằm trong danh sách Action CRUD mặc định thì trả về quyền tường minh (nếu có)
             if (!ActionPermissionMap.TryGetValue(descriptor.ActionName, out var actionSuffix))
-                return null;
+                return explicitPermission;
 
-            return $"{descriptor.ControllerName}.{actionSuffix}";
+            // Cho phép gắn [HasPermission("Role")] ở cấp Controller để ánh xạ sang "Role.<ActionSuffix>"
+            var scope = !string.IsNullOrWhiteSpace(explicitPermission)
+                ? explicitPermission
+                : descriptor.ControllerName;
+
+            return $"{scope}.{actionSuffix}";
         }
     }
 }

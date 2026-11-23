@@ -249,11 +249,22 @@ namespace NexusOS.BLL.Services
         public async Task<APIResults<bool>> SendOTP(MailModel mail)
         {
             var email = DataHelpers.GetString(mail.To).Trim().ToLowerInvariant();
-            var otpString = GenerateOtp(email);
-            mail.Subject = "SendOTP";
-            mail.Body = otpString;
 
-            var result = await _mailHelpers.SendMail(mail);
+            var user = await _context.Users
+                .FirstOrDefaultAsync(s => s.IsDelete != true && s.Email == email);
+
+            if (user == null)
+                return APIResults<bool>.Failure(_localizer[Messages.MailNotFound]);
+
+            var otpString = GenerateOtp(email);
+            var otpMail = new MailModel
+            {
+                To = email,
+                Subject = "SendOTP",
+                Body = otpString
+            };
+
+            var result = await _mailHelpers.SendMail(otpMail);
 
             return result
                 ? APIResults<bool>.Success(true, _localizer[Messages.SendMailSuccess])

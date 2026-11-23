@@ -23,6 +23,7 @@
   "InternalServerError": "Internal server error occurred. Please try again later.",
   "Forbidden": "You do not have permission to perform this action.",
   "FileNotFound": "File not found or file is empty.",
+  "MailNotFound": "No account associated with this email address was found.",
 
   "AuthSuccess": "Authentication successful.",
   "AuthFailure": "Authentication failed.",

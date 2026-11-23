@@ -23,6 +23,7 @@ namespace NexusOS.Util
         public const string InternalServerError = "InternalServerError";
         public const string FieldIsRequired = "FieldIsRequired";
         public const string Forbidden = "Forbidden";
+        public const string MailNotFound = "MailNotFound";
 
         #endregion
 

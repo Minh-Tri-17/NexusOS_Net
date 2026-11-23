@@ -1,9 +1,10 @@
-﻿namespace NexusOS.Util
+namespace NexusOS.Util
 {
     public static class Permissions
     {
         #region CatCountry
 
+        public const string CatCountry = "CatCountry";
         public const string CatCountryView = "CatCountry.View";
         public const string CatCountryCreate = "CatCountry.Create";
         public const string CatCountryUpdate = "CatCountry.Update";
@@ -15,6 +16,7 @@
 
         #region CatProvince
 
+        public const string CatProvince = "CatProvince";
         public const string CatProvinceView = "CatProvince.View";
         public const string CatProvinceCreate = "CatProvince.Create";
         public const string CatProvinceUpdate = "CatProvince.Update";
@@ -26,6 +28,7 @@
 
         #region CatWard
 
+        public const string CatWard = "CatWard";
         public const string CatWardView = "CatWard.View";
         public const string CatWardCreate = "CatWard.Create";
         public const string CatWardUpdate = "CatWard.Update";
@@ -37,6 +40,7 @@
 
         #region CatContractType
 
+        public const string CatContractType = "CatContractType";
         public const string CatContractTypeView = "CatContractType.View";
         public const string CatContractTypeCreate = "CatContractType.Create";
         public const string CatContractTypeUpdate = "CatContractType.Update";
@@ -48,6 +52,7 @@
 
         #region CatLeaveType
 
+        public const string CatLeaveType = "CatLeaveType";
         public const string CatLeaveTypeView = "CatLeaveType.View";
         public const string CatLeaveTypeCreate = "CatLeaveType.Create";
         public const string CatLeaveTypeUpdate = "CatLeaveType.Update";
@@ -59,6 +64,7 @@
 
         #region CatJobTitle
 
+        public const string CatJobTitle = "CatJobTitle";
         public const string CatJobTitleView = "CatJobTitle.View";
         public const string CatJobTitleCreate = "CatJobTitle.Create";
         public const string CatJobTitleUpdate = "CatJobTitle.Update";
@@ -70,6 +76,7 @@
 
         #region CatDepartment
 
+        public const string CatDepartment = "CatDepartment";
         public const string CatDepartmentView = "CatDepartment.View";
         public const string CatDepartmentCreate = "CatDepartment.Create";
         public const string CatDepartmentUpdate = "CatDepartment.Update";
@@ -81,6 +88,7 @@
 
         #region Contract
 
+        public const string Contract = "Contract";
         public const string ContractView = "Contract.View";
         public const string ContractCreate = "Contract.Create";
         public const string ContractUpdate = "Contract.Update";
@@ -92,6 +100,7 @@
 
         #region Employee
 
+        public const string Employee = "Employee";
         public const string EmployeeView = "Employee.View";
         public const string EmployeeCreate = "Employee.Create";
         public const string EmployeeUpdate = "Employee.Update";
@@ -103,6 +112,7 @@
 
         #region LeaveRequest
 
+        public const string LeaveRequest = "LeaveRequest";
         public const string LeaveRequestView = "LeaveRequest.View";
         public const string LeaveRequestCreate = "LeaveRequest.Create";
         public const string LeaveRequestUpdate = "LeaveRequest.Update";
@@ -114,6 +124,7 @@
 
         #region User
 
+        public const string User = "User";
         public const string UserView = "User.View";
         public const string UserCreate = "User.Create";
         public const string UserUpdate = "User.Update";
@@ -125,6 +136,7 @@
 
         #region Role
 
+        public const string Role = "Role";
         public const string RoleView = "Role.View";
         public const string RoleCreate = "Role.Create";
         public const string RoleUpdate = "Role.Update";

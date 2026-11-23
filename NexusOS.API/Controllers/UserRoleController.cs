@@ -1,12 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using NexusOS.API.Filters;
 using NexusOS.BLL.Interfaces;
 using NexusOS.DAL.Models;
 using NexusOS.MB;
+using NexusOS.Util;
 
 namespace NexusOS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [HasPermission(Permissions.User)]
     public class UserRoleController : BaseController<IUserRoleService, UserRole, UserRoleModel>
     {
         #region Infrastructure
