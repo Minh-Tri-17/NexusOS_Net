@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using NexusOS.BLL.Interfaces;
 using NexusOS.MB;
+using NexusOS.Util;
 
 namespace NexusOS.API.Controllers
 {
@@ -27,6 +29,7 @@ namespace NexusOS.API.Controllers
         #region Custom Operations
 
         [HttpPost(nameof(Authentication))]
+        [EnableRateLimiting(AppConstants.AuthPolicy)]
         public async Task<ActionResult<APIResults<string>>> Authentication([FromBody] UserModel user)
         {
             var result = await _accountService.Auth(user);
@@ -34,6 +37,7 @@ namespace NexusOS.API.Controllers
         }
 
         [HttpPost(nameof(SendOTP))]
+        [EnableRateLimiting(AppConstants.SendOtpPolicy)]
         public async Task<ActionResult<APIResults<bool>>> SendOTP([FromBody] MailModel mail)
         {
             var result = await _accountService.SendOTP(mail);
@@ -41,6 +45,7 @@ namespace NexusOS.API.Controllers
         }
 
         [HttpPatch(nameof(ResetPassword))]
+        [EnableRateLimiting(AppConstants.AuthPolicy)]
         public async Task<ActionResult<APIResults<bool>>> ResetPassword([FromBody] UserModel user)
         {
             var result = await _accountService.ResetPass(user);
@@ -48,6 +53,7 @@ namespace NexusOS.API.Controllers
         }
 
         [HttpPost(nameof(ValidateOtp))]
+        [EnableRateLimiting(AppConstants.AuthPolicy)]
         public async Task<ActionResult<APIResults<bool>>> ValidateOtp([FromBody] OTPModel otp)
         {
             var result = await _accountService.ValidateOtp(otp);

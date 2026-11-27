@@ -1,4 +1,4 @@
-﻿namespace NexusOS.Util
+namespace NexusOS.Util
 {
     public class AppConstants
     {
@@ -18,6 +18,19 @@
         public const string Redis = "Redis";
         public const string Resources = "Resources";
         public const string IgnoreAuditFields = "IgnoreAuditFields";
+        public const string AuthPolicy = "AuthPolicy";
+        public const string SendOtpPolicy = "SendOtpPolicy";
+        public const string RedisInstanceName = "NexusOS:";
+
+        #endregion
+
+        #region OTP
+
+        public const string OtpKeyPrefix = "NexusOS:otp:";
+        public const string OtpFieldHashed = "Hashed";
+        public const string OtpFieldSalt = "Salt";
+        public const string OtpFieldAttemptsLeft = "AttemptsLeft";
+        public const string OtpFieldIsVerified = "IsVerified";
 
         #endregion
 

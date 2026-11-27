@@ -12,12 +12,14 @@ using NexusOS.API.Filters;
 using NexusOS.API.Middleware;
 using NexusOS.BLL.Services;
 using NexusOS.DAL.Models;
+using NexusOS.MB;
 using NexusOS.Util;
 using Serilog;
 using Serilog.Events;
 using StackExchange.Redis;
 using System.Globalization;
 using System.Text;
+using System.Threading.RateLimiting;
 
 Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
@@ -97,6 +99,41 @@ builder.Services.Configure<IdentityOptions>(options =>
     options.Password.RequireNonAlphanumeric = true;
     options.Password.RequiredLength = 8;
     options.Password.RequiredUniqueChars = 5;
+});
+
+// Cấu hình Rate Limiting chống tấn công Brute-force / CPU DoS / Spam OTP theo IP
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        context.HttpContext.Response.ContentType = "application/json";
+        var response = APIResults<object>.Failure("Too many requests. Please try again later.");
+        await context.HttpContext.Response.WriteAsJsonAsync(response, cancellationToken);
+    };
+
+    options.AddPolicy(AppConstants.AuthPolicy, httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            // Phân vùng bộ đếm theo địa chỉ IP của client (mỗi IP có giới hạn riêng biệt).
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10, // Tối đa req được phép thực hiện mỗi IP trong 1 khung thời gian
+                Window = TimeSpan.FromMinutes(1), // Khung thời gian cố định hết thời gian sẽ reset lại số lượt về 0
+                QueueLimit = 0 // Không cho phép xếp hàng chờ: vượt quá PermitLimit sẽ lập tức trả về 429
+            }));
+
+    options.AddPolicy(AppConstants.SendOtpPolicy, httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            // Phân vùng bộ đếm theo địa chỉ IP của client (mỗi IP có giới hạn riêng biệt).
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 3, // Tối đa req được phép thực hiện mỗi IP trong 1 khung thời gian
+                Window = TimeSpan.FromMinutes(1), // Khung thời gian cố định hết thời gian sẽ reset lại số lượt về 0
+                QueueLimit = 0 // Không cho phép xếp hàng chờ: vượt quá PermitLimit sẽ lập tức trả về 429
+            }));
 });
 
 #endregion
@@ -221,10 +258,12 @@ builder.Services.AddJsonLocalization(options =>
 
 #region Redis
 
+builder.Services.AddMemoryCache();
+
 builder.Services.AddStackExchangeRedisCache(options =>
 {
     options.Configuration = builder.Configuration.GetConnectionString(AppConstants.Redis);
-    options.InstanceName = "NexusOS:";
+    options.InstanceName = AppConstants.RedisInstanceName;
 });
 
 //  Hỗ trợ các thao tác nâng cao như INCR để tăng Cache Version nguyên tử, giúp xử lý Cache Invalidation khi nhiều người cập nhật đồng thời
@@ -327,6 +366,8 @@ app.UseSerilogRequestLogging(options =>
 app.UseRouting(); // 🧭 Routing
 
 app.UseCors("FrontendCorsPolicy"); // 🌐 CORS cho phép truy cập từ frontend
+
+app.UseRateLimiter(); // 🛡️ Giới hạn tần suất request
 
 app.UseAuthentication(); // 🔑 Xác thực
 
