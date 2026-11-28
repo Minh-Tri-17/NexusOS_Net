@@ -43,6 +43,8 @@ public partial class Candidate
     [StringLength(250)]
     public string? WorkLocation { get; set; }
 
+    public bool? IsBookmarked { get; set; }
+
     [StringLength(50)]
     [Unicode(false)]
     public string? Stage { get; set; }

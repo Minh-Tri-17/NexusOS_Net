@@ -35,6 +35,7 @@ namespace NexusOS.BLL.Services
                 Email = s.Email,
                 PhoneNumber = s.PhoneNumber,
                 WorkLocation = s.WorkLocation,
+                IsBookmarked = s.IsBookmarked,
                 Stage = s.Stage,
                 AppliedDate = s.AppliedDate,
                 ExpectedSalary = s.ExpectedSalary,
