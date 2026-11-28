@@ -22,7 +22,7 @@ namespace NexusOS.BLL.Services
 
         protected override IQueryable<CandidateModel> ProjectToModel(IQueryable<Candidate> query)
         {
-            return query.Select(s => new CandidateModel
+            return query.OrderByDescending(s => s.IsBookmarked).Select(s => new CandidateModel
             {
                 Id = s.Id,
                 DepartmentId = s.DepartmentId,

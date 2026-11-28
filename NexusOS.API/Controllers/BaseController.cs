@@ -82,8 +82,7 @@ namespace NexusOS.API.Controllers
             if (!result.IsSuccess || result.Result == null)
                 return Ok(result);
 
-            return File(result.Result, AppConstants.ContentType, "export.xlsx"
-            );
+            return File(result.Result, AppConstants.ContentType, "export.xlsx");
         }
     }
 }
