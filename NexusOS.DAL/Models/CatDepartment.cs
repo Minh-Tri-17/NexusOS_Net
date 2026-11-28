@@ -38,6 +38,9 @@ public partial class CatDepartment
     public Guid? UpdatedBy { get; set; }
 
     [InverseProperty("Department")]
+    public virtual ICollection<Candidate> Candidates { get; set; } = new List<Candidate>();
+
+    [InverseProperty("Department")]
     public virtual ICollection<Employee> Employees { get; set; } = new List<Employee>();
 
     [ForeignKey("ManagerId")]

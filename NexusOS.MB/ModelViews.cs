@@ -112,6 +112,12 @@ namespace NexusOS.MB
         public string? EmployeeName { get; set; }
     }
 
+    public partial class CandidateModel : Candidate
+    {
+        public string? DepartmentName { get; set; }
+        public string? JobTitleName { get; set; }
+    }
+
     public partial class UserModel : User
     {
         public bool Remember { get; set; } = false;

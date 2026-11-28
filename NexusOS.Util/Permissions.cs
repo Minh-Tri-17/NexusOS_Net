@@ -145,5 +145,17 @@ namespace NexusOS.Util
         public const string RoleExport = "Role.Export";
 
         #endregion
+
+        #region Candidate
+
+        public const string Candidate = "Candidate";
+        public const string CandidateView = "Candidate.View";
+        public const string CandidateCreate = "Candidate.Create";
+        public const string CandidateUpdate = "Candidate.Update";
+        public const string CandidateDelete = "Candidate.Delete";
+        public const string CandidateImport = "Candidate.Import";
+        public const string CandidateExport = "Candidate.Export";
+
+        #endregion
     }
 }

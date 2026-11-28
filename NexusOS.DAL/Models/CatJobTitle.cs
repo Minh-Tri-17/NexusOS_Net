@@ -35,5 +35,8 @@ public partial class CatJobTitle
     public Guid? UpdatedBy { get; set; }
 
     [InverseProperty("JobTitle")]
+    public virtual ICollection<Candidate> Candidates { get; set; } = new List<Candidate>();
+
+    [InverseProperty("JobTitle")]
     public virtual ICollection<Employee> Employees { get; set; } = new List<Employee>();
 }

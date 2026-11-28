@@ -15,6 +15,8 @@ public partial class NexusOsContext : DbContext
     {
     }
 
+    public virtual DbSet<Candidate> Candidates { get; set; }
+
     public virtual DbSet<CatContractType> CatContractTypes { get; set; }
 
     public virtual DbSet<CatCountry> CatCountries { get; set; }
@@ -50,6 +52,15 @@ public partial class NexusOsContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Candidate>(entity =>
+        {
+            entity.Property(e => e.Id).ValueGeneratedNever();
+
+            entity.HasOne(d => d.Department).WithMany(p => p.Candidates).HasConstraintName("FK_Candidates_Cat_Department");
+
+            entity.HasOne(d => d.JobTitle).WithMany(p => p.Candidates).HasConstraintName("FK_Candidates_Cat_JobTitle");
+        });
+
         modelBuilder.Entity<CatContractType>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK_Cat_ ContractTypes");
