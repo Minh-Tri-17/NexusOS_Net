@@ -30,6 +30,7 @@ namespace NexusOS.BLL.Services
                 StoreId = s.StoreId,
                 CandidateCode = s.CandidateCode,
                 CandidateName = s.CandidateName,
+                Gender = s.Gender,
                 Photo = s.Photo,
                 Email = s.Email,
                 PhoneNumber = s.PhoneNumber,

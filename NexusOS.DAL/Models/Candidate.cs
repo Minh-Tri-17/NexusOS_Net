@@ -24,6 +24,10 @@ public partial class Candidate
     [StringLength(250)]
     public string? CandidateName { get; set; }
 
+    [StringLength(50)]
+    [Unicode(false)]
+    public string? Gender { get; set; }
+
     [StringLength(500)]
     [Unicode(false)]
     public string? Photo { get; set; }
