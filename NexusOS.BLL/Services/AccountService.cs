@@ -118,12 +118,16 @@ namespace NexusOS.BLL.Services
 
             var id = employee != null ? employee.Id : Guid.Empty;
             var employeeName = employee != null ? employee.EmployeeName : string.Empty;
+            var gender = employee != null ? employee.Gender : string.Empty;
+            var photo = employee != null ? employee.Photo : string.Empty;
 
             var claims = new List<Claim>
             {
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.CreateVersion7().ToString()),
                 new Claim(ClaimTypes.Name, DataHelpers.GetString(user.Username)),
                 new Claim(ClaimTypes.GivenName, DataHelpers.GetString(employeeName)),
+                new Claim(ClaimTypes.Gender, DataHelpers.GetString(gender)),
+                new Claim("Avatar", DataHelpers.GetString(photo)),
                 new Claim("UserID", DataHelpers.GetString(user.Id.ToString())),
                 new Claim("OwnerID", DataHelpers.GetString(id.ToString())),
             };

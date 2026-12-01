@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Localization;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -362,6 +363,24 @@ app.UseSerilogRequestLogging(options =>
 }); // 📝 Chỉ ghi log các HTTP request bị lỗi (StatusCode >= 400 hoặc có Exception)
 
 //app.UseHttpsRedirection(); // 🔐 Chuyển hướng HTTPS
+
+// Cấu hình phục vụ file tĩnh cho thư mục Uploads
+var fileStorageSettings = builder.Configuration
+    .GetSection(AppConstants.FileStorageSection)
+    .Get<FileStorageSettings>() ?? new FileStorageSettings();
+
+var uploadRootPath = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath,
+    string.IsNullOrWhiteSpace(fileStorageSettings.RootFolder) ? AppConstants.DefaultUploadFolder : fileStorageSettings.RootFolder));
+
+if (!Directory.Exists(uploadRootPath))
+    Directory.CreateDirectory(uploadRootPath);
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uploadRootPath),
+    RequestPath = "/" + (string.IsNullOrWhiteSpace(fileStorageSettings.RequestPath)
+        ? AppConstants.DefaultUploadRequestPath : fileStorageSettings.RequestPath).Trim('/')
+});
 
 app.UseRouting(); // 🧭 Routing
 

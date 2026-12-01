@@ -25,6 +25,15 @@
   "FileNotFound": "File not found or file is empty.",
   "MailNotFound": "No account associated with this email address was found.",
 
+  "UploadFileSuccess": "File uploaded successfully.",
+  "UploadFileFailure": "Failed to upload file.",
+  "DeleteFileSuccess": "File deleted successfully.",
+  "DeleteFileFailure": "Failed to delete file.",
+  "InvalidFileExtension": "Unsupported file extension.",
+  "FileSizeExceeded": "File size exceeds the maximum allowed limit ({0} MB).",
+  "InvalidFilePath": "Invalid file path.",
+  "InvalidSubFolder": "Invalid storage subfolder.",
+
   "AuthSuccess": "Authentication successful.",
   "AuthFailure": "Authentication failed.",
   "OTPNotFound": "OTP does not exist or has not been requested.",

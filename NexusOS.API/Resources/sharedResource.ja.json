@@ -25,6 +25,15 @@
   "FileNotFound": "ファイルが見つからないか、空です。",
   "MailNotFound": "このメールアドレスに関連付けられたアカウントが見つかりませんでした。",
 
+  "UploadFileSuccess": "ファイルのアップロードに成功しました。",
+  "UploadFileFailure": "ファイルのアップロードに失敗しました。",
+  "DeleteFileSuccess": "ファイルの削除に成功しました。",
+  "DeleteFileFailure": "ファイルの削除に失敗しました。",
+  "InvalidFileExtension": "サポートされていないファイル形式です。",
+  "FileSizeExceeded": "ファイルサイズが上限（{0} MB）を超えています。",
+  "InvalidFilePath": "ファイルパスが無効です。",
+  "InvalidSubFolder": "保存先サブフォルダが無効です。",
+
   "AuthSuccess": "ログインに成功しました。",
   "AuthFailure": "ログインに失敗しました。",
   "OTPNotFound": "OTPコードが存在しないか、まだ発行されていません。",

@@ -50,6 +50,34 @@ namespace NexusOS.MB
         public string? FilterOperator { get; set; }
     }
 
+    public class FileStorageSettings
+    {
+        public string RootFolder { get; set; } = "Uploads";
+        public string RequestPath { get; set; } = "/uploads";
+        public long MaxImageSizeBytes { get; set; } = 5 * 1024 * 1024; // 5 MB
+        public long MaxDocumentSizeBytes { get; set; } = 20 * 1024 * 1024; // 20 MB
+        public List<string> AllowedImageExtensions { get; set; } = new() { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
+        public List<string> AllowedDocumentExtensions { get; set; } = new() { ".pdf", ".doc", ".docx", ".xls", ".xlsx" };
+        public List<string> AllowedSubFolders { get; set; } = new() { "employees", "candidates", "leave-requests", "common" };
+    }
+
+    public class FileUploadModel
+    {
+        public string Url { get; set; } = string.Empty;
+        public string FileName { get; set; } = string.Empty;
+        public string OriginalFileName { get; set; } = string.Empty;
+        public string SubFolder { get; set; } = string.Empty;
+        public string ContentType { get; set; } = string.Empty;
+        public long Size { get; set; }
+    }
+
+    public class FileDownloadModel
+    {
+        public Stream Stream { get; set; } = Stream.Null;
+        public string FileName { get; set; } = string.Empty;
+        public string ContentType { get; set; } = "application/octet-stream";
+    }
+
     #endregion
 
     #region Model database
@@ -103,7 +131,9 @@ namespace NexusOS.MB
 
     public partial class LeaveRequestModel : LeaveRequest
     {
-
+        public string? LeaveTypeName { get; set; }
+        public string? EmployeeName { get; set; }
+        public string? Photo { get; set; }
     }
 
     public partial class ContractModel : Contract

@@ -21,6 +21,10 @@ namespace NexusOS.Util
         public const string AuthPolicy = "AuthPolicy";
         public const string SendOtpPolicy = "SendOtpPolicy";
         public const string RedisInstanceName = "NexusOS:";
+        public const string FileStorageSection = "FileStorage";
+        public const string DefaultUploadFolder = "Uploads";
+        public const string DefaultUploadRequestPath = "/uploads";
+        public const string DefaultSubFolder = "common";
 
         #endregion
 

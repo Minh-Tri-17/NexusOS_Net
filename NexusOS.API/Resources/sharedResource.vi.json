@@ -25,6 +25,15 @@
   "FileNotFound": "Không tìm thấy tệp hoặc tệp trống.",
   "MailNotFound": "Không tìm thấy tài khoản gắn với địa chỉ email này.",
 
+  "UploadFileSuccess": "Tải tệp lên thành công.",
+  "UploadFileFailure": "Tải tệp lên thất bại.",
+  "DeleteFileSuccess": "Xóa tệp thành công.",
+  "DeleteFileFailure": "Xóa tệp thất bại.",
+  "InvalidFileExtension": "Định dạng tệp không được hỗ trợ.",
+  "FileSizeExceeded": "Dung lượng tệp vượt quá giới hạn cho phép ({0} MB).",
+  "InvalidFilePath": "Đường dẫn tệp không hợp lệ.",
+  "InvalidSubFolder": "Thư mục lưu trữ không hợp lệ.",
+
   "AuthSuccess": "Đăng nhập thành công.",
   "AuthFailure": "Đăng nhập thất bại.",
   "OTPNotFound": "Mã OTP không tồn tại hoặc chưa được tạo.",

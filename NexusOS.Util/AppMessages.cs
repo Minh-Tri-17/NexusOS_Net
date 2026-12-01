@@ -27,6 +27,19 @@ namespace NexusOS.Util
 
         #endregion
 
+        #region FileStorage
+
+        public const string UploadFileSuccess = "UploadFileSuccess";
+        public const string UploadFileFailure = "UploadFileFailure";
+        public const string DeleteFileSuccess = "DeleteFileSuccess";
+        public const string DeleteFileFailure = "DeleteFileFailure";
+        public const string InvalidFileExtension = "InvalidFileExtension";
+        public const string FileSizeExceeded = "FileSizeExceeded";
+        public const string InvalidFilePath = "InvalidFilePath";
+        public const string InvalidSubFolder = "InvalidSubFolder";
+
+        #endregion
+
         #region Account
 
         public const string AuthSuccess = "AuthSuccess";

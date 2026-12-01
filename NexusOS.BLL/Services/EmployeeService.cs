@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using NexusOS.BLL.Interfaces;
 using NexusOS.DAL.Models;
@@ -10,15 +11,66 @@ namespace NexusOS.BLL.Services
     {
         #region Infrastructure
 
-        public EmployeeService(NexusOsContext context, ICurrentUserService currentUser,
-            IStringLocalizer<SharedResource> localizer) : base(context, currentUser, localizer)
-        {
+        private readonly IStorageService _storageService;
 
+        public EmployeeService(NexusOsContext context, ICurrentUserService currentUser,
+            IStringLocalizer<SharedResource> localizer, IStorageService storageService) : base(context, currentUser, localizer)
+        {
+            _storageService = storageService;
         }
 
         #endregion
 
         #region Default Operations
+
+        public override async Task<APIResults<bool>> Update(EmployeeModel request)
+        {
+            if (request == null)
+                return await base.Update(request!);
+
+            string? oldPhoto = null;
+            if (request.Id != Guid.Empty)
+            {
+                oldPhoto = await _dbSet.AsNoTracking()
+                    .Where(s => s.Id == request.Id)
+                    .Select(s => s.Photo)
+                    .FirstOrDefaultAsync();
+            }
+
+            var result = await base.Update(request);
+
+            if (result.IsSuccess
+                && !string.IsNullOrWhiteSpace(oldPhoto)
+                && !string.Equals(oldPhoto, request.Photo, StringComparison.OrdinalIgnoreCase))
+            {
+                await _storageService.DeleteFileAsync(oldPhoto);
+            }
+
+            return result;
+        }
+
+        public override async Task<APIResults<bool>> HardDelete(List<Guid> ids)
+        {
+            if (ids == null || ids.Count == 0)
+                return await base.HardDelete(ids!);
+
+            var oldPhotos = await _dbSet.AsNoTracking()
+                .Where(s => ids.Contains(s.Id) && !string.IsNullOrEmpty(s.Photo))
+                .Select(s => s.Photo)
+                .ToListAsync();
+
+            var result = await base.HardDelete(ids);
+
+            if (result.IsSuccess)
+            {
+                foreach (var photo in oldPhotos)
+                {
+                    await _storageService.DeleteFileAsync(photo);
+                }
+            }
+
+            return result;
+        }
 
         protected override IQueryable<EmployeeModel> ProjectToModel(IQueryable<Employee> query)
         {

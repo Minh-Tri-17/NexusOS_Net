@@ -25,6 +25,15 @@
   "FileNotFound": "未找到文件或文件为空。",
   "MailNotFound": "未找到与此电子邮件地址关联的账户。",
 
+  "UploadFileSuccess": "文件上传成功。",
+  "UploadFileFailure": "文件上传失败。",
+  "DeleteFileSuccess": "文件删除成功。",
+  "DeleteFileFailure": "文件删除失败。",
+  "InvalidFileExtension": "不支持的文件格式。",
+  "FileSizeExceeded": "文件大小超过允许的最大限制（{0} MB）。",
+  "InvalidFilePath": "文件路径无效。",
+  "InvalidSubFolder": "存储子目录无效。",
+
   "AuthSuccess": "登录成功。",
   "AuthFailure": "登录失败。",
   "OTPNotFound": "验证码不存在或未申请。",

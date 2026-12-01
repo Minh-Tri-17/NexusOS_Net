@@ -25,6 +25,15 @@
   "FileNotFound": "Fichier introuvable ou vide.",
   "MailNotFound": "Aucun compte associé à cette adresse e-mail n'a été trouvé.",
 
+  "UploadFileSuccess": "Fichier téléversé avec succès.",
+  "UploadFileFailure": "Échec du téléversement du fichier.",
+  "DeleteFileSuccess": "Fichier supprimé avec succès.",
+  "DeleteFileFailure": "Échec de la suppression du fichier.",
+  "InvalidFileExtension": "Extension de fichier non prise en charge.",
+  "FileSizeExceeded": "La taille du fichier dépasse la limite maximale autorisée ({0} Mo).",
+  "InvalidFilePath": "Chemin de fichier invalide.",
+  "InvalidSubFolder": "Sous-dossier de stockage invalide.",
+
   "AuthSuccess": "Authentification réussie.",
   "AuthFailure": "Échec de l'authentification.",
   "OTPNotFound": "Le code OTP n'existe pas ou n'a pas été demandé.",
