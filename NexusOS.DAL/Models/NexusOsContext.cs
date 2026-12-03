@@ -37,9 +37,19 @@ public partial class NexusOsContext : DbContext
 
     public virtual DbSet<LeaveRequest> LeaveRequests { get; set; }
 
+    public virtual DbSet<MailHistory> MailHistories { get; set; }
+
+    public virtual DbSet<MailTemplate> MailTemplates { get; set; }
+
+    public virtual DbSet<NotificationHistory> NotificationHistories { get; set; }
+
+    public virtual DbSet<NotificationTemplate> NotificationTemplates { get; set; }
+
     public virtual DbSet<Role> Roles { get; set; }
 
     public virtual DbSet<RolePermission> RolePermissions { get; set; }
+
+    public virtual DbSet<SystemSetting> SystemSettings { get; set; }
 
     public virtual DbSet<User> Users { get; set; }
 
@@ -137,6 +147,32 @@ public partial class NexusOsContext : DbContext
             entity.HasOne(d => d.LeaveType).WithMany(p => p.LeaveRequests).HasConstraintName("FK_LeaveRequests_Cat_LeaveTypes");
         });
 
+        modelBuilder.Entity<MailHistory>(entity =>
+        {
+            entity.Property(e => e.Id).ValueGeneratedNever();
+
+            entity.HasOne(d => d.MailTemplate).WithMany(p => p.MailHistories).HasConstraintName("FK_MailHistories_MailTemplates");
+        });
+
+        modelBuilder.Entity<MailTemplate>(entity =>
+        {
+            entity.Property(e => e.Id).ValueGeneratedNever();
+        });
+
+        modelBuilder.Entity<NotificationHistory>(entity =>
+        {
+            entity.Property(e => e.Id).ValueGeneratedNever();
+
+            entity.HasOne(d => d.NotificationTemplate).WithMany(p => p.NotificationHistories).HasConstraintName("FK_NotificationHistories_NotificationTemplates");
+
+            entity.HasOne(d => d.Receiver).WithMany(p => p.NotificationHistories).HasConstraintName("FK_NotificationHistories_Users");
+        });
+
+        modelBuilder.Entity<NotificationTemplate>(entity =>
+        {
+            entity.Property(e => e.Id).ValueGeneratedNever();
+        });
+
         modelBuilder.Entity<Role>(entity =>
         {
             entity.Property(e => e.Id).ValueGeneratedNever();
@@ -147,6 +183,11 @@ public partial class NexusOsContext : DbContext
             entity.Property(e => e.Id).ValueGeneratedNever();
 
             entity.HasOne(d => d.Role).WithMany(p => p.RolePermissions).HasConstraintName("FK_RolePermissions_Roles");
+        });
+
+        modelBuilder.Entity<SystemSetting>(entity =>
+        {
+            entity.Property(e => e.Id).ValueGeneratedNever();
         });
 
         modelBuilder.Entity<User>(entity =>

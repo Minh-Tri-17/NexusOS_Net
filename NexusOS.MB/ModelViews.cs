@@ -54,7 +54,7 @@ namespace NexusOS.MB
     {
         public string RootFolder { get; set; } = "Uploads";
         public string RequestPath { get; set; } = "/uploads";
-        public long MaxImageSizeBytes { get; set; } = 5 * 1024 * 1024; // 5 MB
+        public long MaxImageSizeBytes { get; set; } = 10 * 1024 * 1024; // 10 MB
         public long MaxDocumentSizeBytes { get; set; } = 20 * 1024 * 1024; // 20 MB
         public List<string> AllowedImageExtensions { get; set; } = new() { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
         public List<string> AllowedDocumentExtensions { get; set; } = new() { ".pdf", ".doc", ".docx", ".xls", ".xlsx" };
@@ -167,6 +167,27 @@ namespace NexusOS.MB
     }
 
     public partial class RolePermissionModel : RolePermission
+    {
+
+    }
+
+    public partial class MailHistoryModel : MailHistory
+    {
+        public string? MailTemplateName { get; set; }
+    }
+
+    public partial class MailTemplateModel : MailTemplate
+    {
+
+    }
+
+    public partial class NotificationHistoryModel : NotificationHistory
+    {
+        public string? NotificationTemplateName { get; set; }
+        public string? ReceiverName { get; set; }
+    }
+
+    public partial class NotificationTemplateModel : NotificationTemplate
     {
 
     }

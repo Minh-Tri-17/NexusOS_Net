@@ -81,6 +81,9 @@ public partial class User
     [InverseProperty("Users")]
     public virtual Employee? Employee { get; set; }
 
+    [InverseProperty("Receiver")]
+    public virtual ICollection<NotificationHistory> NotificationHistories { get; set; } = new List<NotificationHistory>();
+
     [InverseProperty("User")]
     public virtual ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();
 }

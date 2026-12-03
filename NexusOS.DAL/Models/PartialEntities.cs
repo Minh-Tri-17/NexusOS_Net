@@ -15,4 +15,8 @@ namespace NexusOS.DAL.Models
     public partial class UserRole : IBaseEntity { }
     public partial class RolePermission : IBaseEntity { }
     public partial class Candidate : IBaseEntity { }
+    public partial class MailHistory : IBaseEntity { }
+    public partial class MailTemplate : IBaseEntity { }
+    public partial class NotificationHistory : IBaseEntity { }
+    public partial class NotificationTemplate : IBaseEntity { }
 }

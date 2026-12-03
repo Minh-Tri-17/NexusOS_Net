@@ -157,5 +157,53 @@ namespace NexusOS.Util
         public const string CandidateExport = "Candidate.Export";
 
         #endregion
+
+        #region MailHistory
+
+        public const string MailHistory = "MailHistory";
+        public const string MailHistoryView = "MailHistory.View";
+        public const string MailHistoryCreate = "MailHistory.Create";
+        public const string MailHistoryUpdate = "MailHistory.Update";
+        public const string MailHistoryDelete = "MailHistory.Delete";
+        public const string MailHistoryImport = "MailHistory.Import";
+        public const string MailHistoryExport = "MailHistory.Export";
+
+        #endregion
+
+        #region MailTemplate
+
+        public const string MailTemplate = "MailTemplate";
+        public const string MailTemplateView = "MailTemplate.View";
+        public const string MailTemplateCreate = "MailTemplate.Create";
+        public const string MailTemplateUpdate = "MailTemplate.Update";
+        public const string MailTemplateDelete = "MailTemplate.Delete";
+        public const string MailTemplateImport = "MailTemplate.Import";
+        public const string MailTemplateExport = "MailTemplate.Export";
+
+        #endregion
+
+        #region NotificationHistory
+
+        public const string NotificationHistory = "NotificationHistory";
+        public const string NotificationHistoryView = "NotificationHistory.View";
+        public const string NotificationHistoryCreate = "NotificationHistory.Create";
+        public const string NotificationHistoryUpdate = "NotificationHistory.Update";
+        public const string NotificationHistoryDelete = "NotificationHistory.Delete";
+        public const string NotificationHistoryImport = "NotificationHistory.Import";
+        public const string NotificationHistoryExport = "NotificationHistory.Export";
+
+        #endregion
+
+        #region NotificationTemplate
+
+        public const string NotificationTemplate = "NotificationTemplate";
+        public const string NotificationTemplateView = "NotificationTemplate.View";
+        public const string NotificationTemplateCreate = "NotificationTemplate.Create";
+        public const string NotificationTemplateUpdate = "NotificationTemplate.Update";
+        public const string NotificationTemplateDelete = "NotificationTemplate.Delete";
+        public const string NotificationTemplateImport = "NotificationTemplate.Import";
+        public const string NotificationTemplateExport = "NotificationTemplate.Export";
+
+        #endregion
     }
 }
