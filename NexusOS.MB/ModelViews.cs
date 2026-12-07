@@ -192,6 +192,51 @@ namespace NexusOS.MB
 
     }
 
+    public partial class SystemSettingModel : SystemSetting
+    {
+
+    }
+
+    public class SystemSettingBatchItemModel
+    {
+        public string SettingGroup { get; set; } = string.Empty;
+        public string SettingKey { get; set; } = string.Empty;
+        public string? SettingValue { get; set; }
+        public string? ValueType { get; set; }
+        public string? SystemSettingName { get; set; }
+        public string? Note { get; set; }
+    }
+
+    public class SystemHealthModel
+    {
+        public string OverallStatus { get; set; } = "Healthy";
+        public string DatabaseStatus { get; set; } = "Healthy";
+        public string RedisStatus { get; set; } = "Healthy";
+        public string SmtpStatus { get; set; } = "Healthy";
+        public string FileStorageStatus { get; set; } = "Healthy";
+        public DateTime CheckedAt { get; set; } = DateTime.UtcNow;
+    }
+
+    public class SystemSettingChangeLogModel
+    {
+        public Guid Id { get; set; }
+        public string? SettingGroup { get; set; }
+        public string? SettingKey { get; set; }
+        public string? SystemSettingName { get; set; }
+        public string? SettingValue { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public Guid? UpdatedBy { get; set; }
+        public string? UpdatedByName { get; set; }
+        public string? UpdatedByAvatar { get; set; }
+    }
+
+    public class SystemBrandingModel
+    {
+        public string OrgName { get; set; } = string.Empty;
+        public string OrgLogoUrl { get; set; } = string.Empty;
+        public string IndustrySector { get; set; } = string.Empty;
+    }
+
     public class UserAccessModel
     {
         public string? RoleName { get; set; }

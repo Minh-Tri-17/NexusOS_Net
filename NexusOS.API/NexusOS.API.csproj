@@ -31,6 +31,7 @@
   <ItemGroup>
     <Folder Include="Logs\" />
     <Folder Include="Images\" />
+    <Folder Include="Uploads\common\" />
   </ItemGroup>
 
 </Project>

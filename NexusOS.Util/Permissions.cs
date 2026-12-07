@@ -205,5 +205,13 @@ namespace NexusOS.Util
         public const string NotificationTemplateExport = "NotificationTemplate.Export";
 
         #endregion
+
+        #region SystemSetting
+
+        public const string SystemSetting = "SystemSetting";
+        public const string SystemSettingView = "SystemSetting.View";
+        public const string SystemSettingUpdate = "SystemSetting.Update";
+
+        #endregion
     }
 }
