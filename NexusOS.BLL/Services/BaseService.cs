@@ -1,4 +1,4 @@
-﻿using ClosedXML.Excel;
+using ClosedXML.Excel;
 using ExcelDataReader;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
@@ -144,11 +144,25 @@ namespace NexusOS.BLL.Services
 
         public virtual async Task<APIResults<TModel>> GetOne(Guid id)
         {
-            var entity = await _dbSet.AsNoTracking() // Tắt cơ chế "theo dõi thay đổi" (Change Tracking) của Entity Framework
-                .FirstOrDefaultAsync(s => s.Id == id);
-            if (entity == null) return APIResults<TModel>.Failure(_localizer[Messages.NotFoundGet]);
+            IQueryable<TEntity> query = _dbSet.AsNoTracking() // Tắt cơ chế "theo dõi thay đổi" (Change Tracking) của Entity Framework
+                .Where(s => s.Id == id);
 
-            var model = DataHelpers.Mapping<TEntity, TModel>(entity);
+            TModel? model;
+            var projectedQuery = ProjectToModel(query);
+
+            if (projectedQuery != null)
+            {
+                model = await projectedQuery.FirstOrDefaultAsync();
+            }
+            else
+            {
+                var entity = await query.FirstOrDefaultAsync();
+                model = entity == null ? null : DataHelpers.Mapping<TEntity, TModel>(entity);
+            }
+
+            if (model == null)
+                return APIResults<TModel>.Failure(_localizer[Messages.NotFoundGet]);
+
             return APIResults<TModel>.Success(model, _localizer[Messages.GetResultSuccess]);
         }
 
