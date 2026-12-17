@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 
 namespace NexusOS.DAL.Models;
 
@@ -58,7 +56,10 @@ public partial class NexusOsContext : DbContext
     public virtual DbSet<VwRandomBinary> VwRandomBinaries { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        => optionsBuilder.UseSqlServer("Name=ConnectionStrings:Context");
+    {
+        if (!optionsBuilder.IsConfigured)
+            optionsBuilder.UseSqlServer("Name=ConnectionStrings:Context");
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

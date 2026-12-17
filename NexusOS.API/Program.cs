@@ -23,6 +23,7 @@ using System.Text;
 using System.Threading.RateLimiting;
 
 Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,9 +38,17 @@ builder.Services.Scan(scan => scan
     .AsImplementedInterfaces() // Tự động bắt cặp Class đó với Interface tương ứng mà nó kế thừa
     .WithScopedLifetime()); // Đăng ký với vòng đời là Scoped
 
-// Cấu hình kết nối cơ sở dữ liệu SQL Server thông qua Entity Framework Core
+// Cấu hình kết nối cơ sở dữ liệu thông qua Entity Framework Core
+var dbProvider = builder.Configuration["DatabaseProvider"] ?? "SqlServer";
+var connectionString = builder.Configuration.GetConnectionString(AppConstants.Context);
+
 builder.Services.AddDbContext<NexusOsContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString(AppConstants.Context)));
+{
+    if (dbProvider.Equals("Postgres", StringComparison.OrdinalIgnoreCase))
+        options.UseNpgsql(connectionString);
+    else
+        options.UseSqlServer(connectionString);
+});
 
 #endregion
 
