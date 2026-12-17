@@ -22,11 +22,10 @@ RUN dotnet publish "NexusOS.API.csproj" -c Release -o /app/publish /p:UseAppHost
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 
-# .NET 8/9/10 mặc định dùng port 8080 cho HTTP
+# .NET 8/9/10 mặc định dùng port 8080 cho HTTP; Render sẽ truyền biến môi trường PORT
 EXPOSE 8080
-ENV ASPNETCORE_URLS=http://+:8080
 
 COPY --from=build /app/publish .
 
-ENTRYPOINT ["dotnet", "NexusOS.API.dll"]
+ENTRYPOINT ["sh", "-c", "dotnet NexusOS.API.dll --urls http://+:${PORT:-8080}"]
 

@@ -1,6 +1,7 @@
 using AutoMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
@@ -64,20 +65,40 @@ builder.Services.AddSingleton<MailHelpers>();
 builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 
 // Cấu hình chính sách CORS: Cho phép các ứng dụng Frontend từ danh sách origins cụ thể
+var configuredOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+var rawOrigins = builder.Configuration["Cors:AllowedOrigins"];
+var allowedOrigins = configuredOrigins
+    .Concat(string.IsNullOrWhiteSpace(rawOrigins)
+        ? []
+        : rawOrigins.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    .Select(o => o.Trim().TrimEnd('/'))
+    .Where(o => !string.IsNullOrWhiteSpace(o))
+    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
 builder.Services.AddCors(p => p.AddPolicy("FrontendCorsPolicy", build =>
 {
     build.SetIsOriginAllowed(origin =>
     {
         if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri)) return false;
 
-        var host = uri.Host;
-        // Chỉ chấp nhận localhost
-        return host == "localhost";
+        if (builder.Environment.IsDevelopment() && uri.Host == "localhost")
+            return true;
+
+        var normalizedOrigin = origin.Trim().TrimEnd('/');
+        return allowedOrigins.Contains(normalizedOrigin);
     })
     .AllowAnyMethod()
     .AllowAnyHeader()
     .AllowCredentials(); // Nếu có dùng Cookie, Refresh Token hoặc Auth Header gửi kèm
 }));
+
+// Tin tưởng header X-Forwarded-For và X-Forwarded-Proto từ reverse proxy (Render, Nginx...)
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 // Cấu hình giới hạn kích thước dữ liệu gửi lên (Body Size) cho Multipart (thường là Upload file)
 builder.Services.Configure<FormOptions>(options =>
@@ -391,6 +412,8 @@ app.UseStaticFiles(new StaticFileOptions
         ? AppConstants.DefaultUploadRequestPath : fileStorageSettings.RequestPath).Trim('/')
 });
 
+app.UseForwardedHeaders(); // 🌐 Đọc IP thực và HTTPS scheme từ reverse proxy
+
 app.UseRouting(); // 🧭 Routing
 
 app.UseCors("FrontendCorsPolicy"); // 🌐 CORS cho phép truy cập từ frontend
@@ -402,5 +425,7 @@ app.UseAuthentication(); // 🔑 Xác thực
 app.UseAuthorization(); // 🔐 Phân quyền
 
 app.MapControllers();
+
+app.MapGet("/health", () => Results.Ok(new { status = "healthy" })).AllowAnonymous();
 
 app.Run();
