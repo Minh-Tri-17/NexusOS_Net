@@ -51,11 +51,6 @@
   "RequireLowercase": "密码必须包含至少一个小写字母 (a-z)。",
   "RequireUppercase": "密码必须包含至少一个大写字母 (A-Z)。",
   "RequireNonAlphanumeric": "密码必须包含至少一个特殊字符 (!@#$%^&*...)。",
-  "RequiredUniqueChars": "密码必须包含足够数量的不同字符。",
-
-  "Healthy": "正常",
-  "Degraded": "降级",
-  "Unhealthy": "异常",
-  "NotConfigured": "未配置"
+  "RequiredUniqueChars": "密码必须包含足够数量的不同字符。"
 }
 

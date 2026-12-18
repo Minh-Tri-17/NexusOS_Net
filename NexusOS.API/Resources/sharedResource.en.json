@@ -51,10 +51,5 @@
   "RequireLowercase": "Password must contain at least one lowercase letter (a-z).",
   "RequireUppercase": "Password must contain at least one uppercase letter (A-Z).",
   "RequireNonAlphanumeric": "Password must contain at least one special character (!@#$%^&*...).",
-  "RequiredUniqueChars": "Password must contain enough unique characters.",
-
-  "Healthy": "Healthy",
-  "Degraded": "Degraded",
-  "Unhealthy": "Unhealthy",
-  "NotConfigured": "Not Configured"
+  "RequiredUniqueChars": "Password must contain enough unique characters."
 }

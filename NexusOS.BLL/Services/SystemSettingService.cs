@@ -311,11 +311,11 @@ namespace NexusOS.BLL.Services
                 ? HealthStatus.Unhealthy : redisStatus != HealthStatus.Healthy || smtpStatus != HealthStatus.Healthy
                     ? HealthStatus.Degraded : HealthStatus.Healthy;
 
-            health.DatabaseStatus = _localizer[dbStatus.ToString()];
-            health.RedisStatus = _localizer[redisStatus.ToString()];
-            health.SmtpStatus = _localizer[smtpStatus.ToString()];
-            health.FileStorageStatus = _localizer[fileStorageStatus.ToString()];
-            health.OverallStatus = _localizer[overallStatus.ToString()];
+            health.DatabaseStatus = dbStatus.ToString();
+            health.RedisStatus = redisStatus.ToString();
+            health.SmtpStatus = smtpStatus.ToString();
+            health.FileStorageStatus = fileStorageStatus.ToString();
+            health.OverallStatus = overallStatus.ToString();
 
             return APIResults<SystemHealthModel>.Success(health, _localizer[Messages.GetResultSuccess]);
         }
