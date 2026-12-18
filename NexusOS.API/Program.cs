@@ -405,11 +405,36 @@ var uploadRootPath = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPa
 if (!Directory.Exists(uploadRootPath))
     Directory.CreateDirectory(uploadRootPath);
 
+var uploadRequestPath = "/" + (string.IsNullOrWhiteSpace(fileStorageSettings.RequestPath)
+    ? AppConstants.DefaultUploadRequestPath : fileStorageSettings.RequestPath).Trim('/');
+var publicStaticImageExtensions = new HashSet<string>(
+    fileStorageSettings.AllowedImageExtensions ?? [], StringComparer.OrdinalIgnoreCase);
+
+// Chặn truy cập static công khai đối với mọi file không phải ảnh
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments(uploadRequestPath, StringComparison.OrdinalIgnoreCase, out var remaining))
+    {
+        var relativePath = remaining.Value?.Trim('/') ?? string.Empty;
+        var extension = Path.GetExtension(relativePath);
+
+        bool isAllowedPublicImage = !string.IsNullOrWhiteSpace(extension) && publicStaticImageExtensions.Contains(extension);
+
+        if (!isAllowedPublicImage)
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return;
+        }
+    }
+
+    await next();
+});
+
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(uploadRootPath),
-    RequestPath = "/" + (string.IsNullOrWhiteSpace(fileStorageSettings.RequestPath)
-        ? AppConstants.DefaultUploadRequestPath : fileStorageSettings.RequestPath).Trim('/')
+    RequestPath = uploadRequestPath,
+    OnPrepareResponse = ctx => { ctx.Context.Response.Headers["X-Content-Type-Options"] = "nosniff"; }
 });
 
 app.UseForwardedHeaders(); // 🌐 Đọc IP thực và HTTPS scheme từ reverse proxy

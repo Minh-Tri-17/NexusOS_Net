@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Localization;
 using NexusOS.BLL.Interfaces;
+using NexusOS.DAL.Models;
 using NexusOS.MB;
 using NexusOS.Util;
 
@@ -14,6 +16,7 @@ namespace NexusOS.BLL.Services
         private readonly string _rootFolder;
         private readonly string _requestPath;
         private readonly IStringLocalizer<SharedResource> _localizer;
+        private readonly NexusOsContext _context;
 
         private static readonly IReadOnlyDictionary<string, string> MimeTypeMap =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -30,9 +33,11 @@ namespace NexusOS.BLL.Services
                 [".xlsx"] = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             };
 
-        public StorageService(IHostEnvironment hostEnvironment, IConfiguration configuration, IStringLocalizer<SharedResource> localizer)
+        public StorageService(IHostEnvironment hostEnvironment, IConfiguration configuration,
+            IStringLocalizer<SharedResource> localizer, NexusOsContext context)
         {
             _localizer = localizer;
+            _context = context;
             _settings = configuration.GetSection(AppConstants.FileStorageSection).Get<FileStorageSettings>()
                 ?? new FileStorageSettings();
 
@@ -45,11 +50,62 @@ namespace NexusOS.BLL.Services
             _requestPath = "/" + configuredRequestPath.Trim('/');
         }
 
+        public string NormalizeSubFolder(string? subFolder)
+        {
+            return string.IsNullOrWhiteSpace(subFolder)
+                ? AppConstants.DefaultSubFolder : subFolder.Trim().Trim('/', '\\').ToLowerInvariant();
+        }
+
+        public bool TryExtractSubFolder(string? fileUrl, out string subFolder)
+        {
+            subFolder = string.Empty;
+            if (string.IsNullOrWhiteSpace(fileUrl))
+                return false;
+
+            var segments = ExtractValidatedRelativeSegments(fileUrl);
+            if (segments == null || segments.Length < 2)
+                return false;
+
+            var combinedPath = Path.GetFullPath(Path.Combine(new[] { _rootFolder }.Concat(segments).ToArray()));
+            if (!IsPathInsideRoot(combinedPath))
+                return false;
+
+            subFolder = segments[0].ToLowerInvariant();
+            return true;
+        }
+
+        public async Task<bool> IsFileReferencedAsync(string? fileUrl)
+        {
+            if (string.IsNullOrWhiteSpace(fileUrl))
+                return false;
+
+            var segments = ExtractValidatedRelativeSegments(fileUrl);
+            if (segments == null || segments.Length < 2)
+                return false;
+
+            var canonicalUrl = $"{_requestPath}/{string.Join('/', segments)}".ToLowerInvariant();
+            var subFolder = segments[0].ToLowerInvariant();
+
+            return subFolder switch
+            {
+                "employees" => await _context.Employees.AsNoTracking()
+                    .AnyAsync(e => e.IsDelete != true && e.Photo != null && e.Photo.ToLower() == canonicalUrl),
+                "candidates" => await _context.Candidates.AsNoTracking()
+                    .AnyAsync(c => c.IsDelete != true
+                        && ((c.Photo != null && c.Photo.ToLower() == canonicalUrl)
+                            || (c.FileAttach != null && c.FileAttach.ToLower() == canonicalUrl))),
+                "leave-requests" => await _context.LeaveRequests.AsNoTracking()
+                    .AnyAsync(l => l.IsDelete != true && l.FileAttach != null && l.FileAttach.ToLower() == canonicalUrl),
+                "common" => await _context.SystemSettings.AsNoTracking()
+                    .AnyAsync(s => s.IsDelete != true && s.SettingValue != null && s.SettingValue.ToLower() == canonicalUrl),
+                _ => false
+            };
+        }
+
         public string GetFileUrl(string fileName, string? subFolder = null)
         {
             var safeFileName = Path.GetFileName(fileName);
-            var normalizedSubFolder = string.IsNullOrWhiteSpace(subFolder)
-                ? AppConstants.DefaultSubFolder : subFolder.Trim().Trim('/', '\\').ToLowerInvariant();
+            var normalizedSubFolder = NormalizeSubFolder(subFolder);
 
             return $"{_requestPath}/{normalizedSubFolder}/{safeFileName}";
         }
@@ -59,8 +115,7 @@ namespace NexusOS.BLL.Services
             if (file == null || file.Length <= 0)
                 return APIResults<FileUploadModel>.Failure(_localizer[AppConstants.FileNotFound]);
 
-            var normalizedSubFolder = string.IsNullOrWhiteSpace(subFolder)
-                ? AppConstants.DefaultSubFolder : subFolder.Trim().Trim('/', '\\').ToLowerInvariant();
+            var normalizedSubFolder = NormalizeSubFolder(subFolder);
 
             if (!_settings.AllowedSubFolders.Any(f => string.Equals(f, normalizedSubFolder, StringComparison.OrdinalIgnoreCase)))
                 return APIResults<FileUploadModel>.Failure(_localizer[Messages.InvalidSubFolder]);
@@ -175,10 +230,7 @@ namespace NexusOS.BLL.Services
             return Task.FromResult(APIResults<FileDownloadModel>.Success(result, _localizer[Messages.GetResultSuccess]));
         }
 
-        /// <summary>
-        /// Chuyển đổi URL/đường dẫn thành đường dẫn vật lý an toàn trong _rootFolder.
-        /// </summary>
-        private string? ResolvePhysicalPath(string fileUrl)
+        private string[]? ExtractValidatedRelativeSegments(string fileUrl)
         {
             var normalized = fileUrl.Trim().Replace('\\', '/');
 
@@ -198,6 +250,18 @@ namespace NexusOS.BLL.Services
             // Chặn tấn công nhảy ngược thư mục (Path Traversal) như ../../appsettings.json
             var relativeSegments = normalized.Split('/', StringSplitOptions.RemoveEmptyEntries);
             if (relativeSegments.Length == 0 || relativeSegments.Any(s => s is "." or ".."))
+                return null;
+
+            return relativeSegments;
+        }
+
+        /// <summary>
+        /// Chuyển đổi URL/đường dẫn thành đường dẫn vật lý an toàn trong _rootFolder.
+        /// </summary>
+        private string? ResolvePhysicalPath(string fileUrl)
+        {
+            var relativeSegments = ExtractValidatedRelativeSegments(fileUrl);
+            if (relativeSegments == null)
                 return null;
 
             var combinedPath = Path.GetFullPath(Path.Combine(new[] { _rootFolder }.Concat(relativeSegments).ToArray()));
