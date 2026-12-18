@@ -34,14 +34,6 @@ namespace NexusOS.API.Controllers
             return Ok(result);
         }
 
-        [HttpGet(nameof(GetLatestSetting))]
-        [HasPermission(Permissions.SystemSettingView)]
-        public async Task<ActionResult<APIResults<SystemSettingModel>>> GetLatestSetting([FromQuery] string settingKey)
-        {
-            var result = await _service.GetLatestSetting(settingKey);
-            return Ok(result);
-        }
-
         [HttpGet(nameof(GetBranding))]
         [AllowAnonymous]
         public async Task<ActionResult<APIResults<SystemBrandingModel>>> GetBranding()

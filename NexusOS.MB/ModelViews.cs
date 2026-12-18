@@ -209,11 +209,11 @@ namespace NexusOS.MB
 
     public class SystemHealthModel
     {
-        public string OverallStatus { get; set; } = "Healthy";
-        public string DatabaseStatus { get; set; } = "Healthy";
-        public string RedisStatus { get; set; } = "Healthy";
-        public string SmtpStatus { get; set; } = "Healthy";
-        public string FileStorageStatus { get; set; } = "Healthy";
+        public string? OverallStatus { get; set; }
+        public string? DatabaseStatus { get; set; }
+        public string? RedisStatus { get; set; }
+        public string? SmtpStatus { get; set; }
+        public string? FileStorageStatus { get; set; }
         public DateTime CheckedAt { get; set; } = DateTime.UtcNow;
     }
 

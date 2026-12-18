@@ -36,9 +36,9 @@ namespace NexusOS.BLL.Services
             new() { SettingGroup = "General", SettingKey = "WorkWeek", SettingValue = "Monday - Friday (5 Days)", ValueType = "String", SystemSettingName = "Standard Work Week" },
 
             // Organization
-            new() { SettingGroup = "Organization", SettingKey = "OrgLogoUrl", SettingValue = "", ValueType = "String", SystemSettingName = "Organization Logo URL" },
-            new() { SettingGroup = "Organization", SettingKey = "OrgName", SettingValue = "NexusOS Corporation", ValueType = "String", SystemSettingName = "Organization Name" },
-            new() { SettingGroup = "Organization", SettingKey = "IndustrySector", SettingValue = "Technology & Software", ValueType = "String", SystemSettingName = "Industry Sector" },
+            new() { SettingGroup = "Organization", SettingKey = AppConstants.OrgLogoUrl, SettingValue = "", ValueType = "String", SystemSettingName = "Organization Logo URL" },
+            new() { SettingGroup = "Organization", SettingKey = AppConstants.OrgName, SettingValue = "NexusOS Corporation", ValueType = "String", SystemSettingName = "Organization Name" },
+            new() { SettingGroup = "Organization", SettingKey = AppConstants.IndustrySector, SettingValue = "Technology & Software", ValueType = "String", SystemSettingName = "Industry Sector" },
             new() { SettingGroup = "Organization", SettingKey = "CompanySize", SettingValue = "500 - 1,000 employees", ValueType = "String", SystemSettingName = "Company Size" },
             new() { SettingGroup = "Organization", SettingKey = "Timezone", SettingValue = "(GMT+07:00) Bangkok, Hanoi, Jakarta", ValueType = "String", SystemSettingName = "Timezone" },
             new() { SettingGroup = "Organization", SettingKey = "BaseCurrency", SettingValue = "VND (₫) - Vietnamese Dong", ValueType = "String", SystemSettingName = "Base Currency" },
@@ -46,7 +46,7 @@ namespace NexusOS.BLL.Services
 
             // Security
             new() { SettingGroup = "Security", SettingKey = "Require2FA", SettingValue = "true", ValueType = "Boolean", SystemSettingName = "Multi-Factor Auth (2FA)" },
-            new() { SettingGroup = "Security", SettingKey = "SessionTimeout", SettingValue = "30 mins", ValueType = "String", SystemSettingName = "Session Timeout" },
+            new() { SettingGroup = "Security", SettingKey = AppConstants.SessionTimeout, SettingValue = "30 mins", ValueType = "String", SystemSettingName = "Session Timeout" },
 
             // Notifications
             new() { SettingGroup = "Notifications", SettingKey = "EmailNotifications", SettingValue = "true", ValueType = "Boolean", SystemSettingName = "Email Notifications" },
@@ -54,9 +54,9 @@ namespace NexusOS.BLL.Services
             new() { SettingGroup = "Notifications", SettingKey = "SmsBroadcasts", SettingValue = "false", ValueType = "Boolean", SystemSettingName = "SMS Broadcasts" }
         ];
 
-        public SystemSettingService(NexusOsContext context,ICurrentUserService currentUser,
-            IStringLocalizer<SharedResource> localizer,IRedisCacheService cache, CacheHelpers cacheHelper,
-            IConnectionMultiplexer redisConnection,IConfiguration configuration,IHostEnvironment hostEnvironment)
+        public SystemSettingService(NexusOsContext context, ICurrentUserService currentUser,
+            IStringLocalizer<SharedResource> localizer, IRedisCacheService cache, CacheHelpers cacheHelper,
+            IConnectionMultiplexer redisConnection, IConfiguration configuration, IHostEnvironment hostEnvironment)
         {
             _context = context;
             _currentUser = currentUser;
@@ -104,47 +104,6 @@ namespace NexusOS.BLL.Services
 
             var fallbackItems = await QuerySettingsByGroupAsync(group);
             return APIResults<List<SystemSettingModel>>.Success(fallbackItems, _localizer[Messages.GetListResultSuccess]);
-        }
-
-        public async Task<APIResults<SystemSettingModel>> GetLatestSetting(string settingKey)
-        {
-            if (string.IsNullOrWhiteSpace(settingKey))
-                return APIResults<SystemSettingModel>.Failure(_localizer[Messages.NotFoundGet]);
-
-            var trimmedKey = settingKey.Trim();
-
-            if (!_cacheHelper.IsCacheDisabled)
-            {
-                try
-                {
-                    var version = await _cacheHelper.GetCacheVersionAsync(VersionKey);
-                    var cacheKey = $"system_setting:latest:{version}:{trimmedKey.ToLowerInvariant()}";
-
-                    var cached = await _cache.GetAsync<SystemSettingModel>(cacheKey);
-                    if (cached is not null)
-                        return APIResults<SystemSettingModel>.Success(cached, _localizer[Messages.GetResultSuccess]);
-
-                    var item = await QueryLatestSettingByKeyAsync(trimmedKey);
-                    if (item is null)
-                        return APIResults<SystemSettingModel>.Failure(_localizer[Messages.NotFoundGet]);
-
-                    var currentVersion = await _cacheHelper.GetCacheVersionAsync(VersionKey);
-                    if (version == currentVersion)
-                        await _cache.SetAsync(cacheKey, item, TimeSpan.FromMinutes(5));
-
-                    return APIResults<SystemSettingModel>.Success(item, _localizer[Messages.GetResultSuccess]);
-                }
-                catch (Exception ex) when (ex is RedisException or TimeoutException)
-                {
-                    _cacheHelper.DisableCache();
-                }
-            }
-
-            var fallbackItem = await QueryLatestSettingByKeyAsync(trimmedKey);
-            if (fallbackItem is null)
-                return APIResults<SystemSettingModel>.Failure(_localizer[Messages.NotFoundGet]);
-
-            return APIResults<SystemSettingModel>.Success(fallbackItem, _localizer[Messages.GetResultSuccess]);
         }
 
         public async Task<APIResults<SystemBrandingModel>> GetBranding()
@@ -298,33 +257,36 @@ namespace NexusOS.BLL.Services
             };
 
             // 1. Database check
+            HealthStatus dbStatus;
             try
             {
-                health.DatabaseStatus = await _context.Database.CanConnectAsync() ? "Healthy" : "Unhealthy";
+                dbStatus = await _context.Database.CanConnectAsync() ? HealthStatus.Healthy : HealthStatus.Unhealthy;
             }
             catch
             {
-                health.DatabaseStatus = "Unhealthy";
+                dbStatus = HealthStatus.Unhealthy;
             }
 
             // 2. Redis check
+            HealthStatus redisStatus;
             try
             {
-                health.RedisStatus = _redisConnection.IsConnected ? "Healthy" : "Degraded";
+                redisStatus = _redisConnection.IsConnected ? HealthStatus.Healthy : HealthStatus.Degraded;
             }
             catch
             {
-                health.RedisStatus = "Degraded";
+                redisStatus = HealthStatus.Degraded;
             }
 
             // 3. SMTP configuration check
             var smtpHost = _configuration["ConfigMail:SMTPHost"];
             var smtpPort = DataHelpers.GetInt(_configuration["ConfigMail:SMTPPort"]);
             var fromEmail = _configuration["ConfigMail:FromEmail"];
-            health.SmtpStatus = !string.IsNullOrWhiteSpace(smtpHost) && smtpPort > 0 && !string.IsNullOrWhiteSpace(fromEmail)
-                ? "Healthy" : "Not Configured";
+            var smtpStatus = !string.IsNullOrWhiteSpace(smtpHost) && smtpPort > 0 && !string.IsNullOrWhiteSpace(fromEmail)
+                ? HealthStatus.Healthy : HealthStatus.NotConfigured;
 
             // 4. File Storage check
+            HealthStatus fileStorageStatus;
             try
             {
                 var fileStorageSettings = _configuration
@@ -332,27 +294,28 @@ namespace NexusOS.BLL.Services
                     .Get<FileStorageSettings>() ?? new FileStorageSettings();
 
                 var rootFolder = string.IsNullOrWhiteSpace(fileStorageSettings.RootFolder)
-                    ? AppConstants.DefaultUploadFolder
-                    : fileStorageSettings.RootFolder;
+                    ? AppConstants.DefaultUploadFolder : fileStorageSettings.RootFolder;
 
                 var uploadRootPath = Path.GetFullPath(Path.Combine(_hostEnvironment.ContentRootPath, rootFolder));
                 if (!Directory.Exists(uploadRootPath))
                     Directory.CreateDirectory(uploadRootPath);
 
-                health.FileStorageStatus = Directory.Exists(uploadRootPath) ? "Healthy" : "Unhealthy";
+                fileStorageStatus = Directory.Exists(uploadRootPath) ? HealthStatus.Healthy : HealthStatus.Unhealthy;
             }
             catch
             {
-                health.FileStorageStatus = "Unhealthy";
+                fileStorageStatus = HealthStatus.Unhealthy;
             }
 
-            // Overall status
-            if (health.DatabaseStatus != "Healthy" || health.FileStorageStatus != "Healthy")
-                health.OverallStatus = "Unhealthy";
-            else if (health.RedisStatus != "Healthy" || health.SmtpStatus != "Healthy")
-                health.OverallStatus = "Degraded";
-            else
-                health.OverallStatus = "Healthy";
+            var overallStatus = dbStatus != HealthStatus.Healthy || fileStorageStatus != HealthStatus.Healthy
+                ? HealthStatus.Unhealthy : redisStatus != HealthStatus.Healthy || smtpStatus != HealthStatus.Healthy
+                    ? HealthStatus.Degraded : HealthStatus.Healthy;
+
+            health.DatabaseStatus = _localizer[dbStatus.ToString()];
+            health.RedisStatus = _localizer[redisStatus.ToString()];
+            health.SmtpStatus = _localizer[smtpStatus.ToString()];
+            health.FileStorageStatus = _localizer[fileStorageStatus.ToString()];
+            health.OverallStatus = _localizer[overallStatus.ToString()];
 
             return APIResults<SystemHealthModel>.Success(health, _localizer[Messages.GetResultSuccess]);
         }
@@ -389,7 +352,7 @@ namespace NexusOS.BLL.Services
                 {
                     u.Id,
                     DisplayName = u.Employee != null && u.Employee.IsDelete != true && !string.IsNullOrWhiteSpace(u.Employee.EmployeeName)
-                        ? u.Employee.EmployeeName: u.Username,
+                        ? u.Employee.EmployeeName : u.Username,
                     Avatar = u.Employee != null && u.Employee.IsDelete != true
                         ? u.Employee.Photo : null
                 })
@@ -459,7 +422,7 @@ namespace NexusOS.BLL.Services
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
             var defaults = trimmedGroup is null
-                ? DefaultSettings: DefaultSettings.Where(d => string.Equals(d.SettingGroup, trimmedGroup, StringComparison.OrdinalIgnoreCase));
+                ? DefaultSettings : DefaultSettings.Where(d => string.Equals(d.SettingGroup, trimmedGroup, StringComparison.OrdinalIgnoreCase));
 
             foreach (var d in defaults)
             {
@@ -485,56 +448,13 @@ namespace NexusOS.BLL.Services
                 .ToList();
         }
 
-        private async Task<SystemSettingModel?> QueryLatestSettingByKeyAsync(string settingKey)
-        {
-            var dbItem = await _dbSet.AsNoTracking()
-                .Where(s => s.IsDelete != true && s.SettingKey == settingKey)
-                .OrderByDescending(s => s.UpdatedAt ?? s.CreatedAt)
-                .Select(s => new SystemSettingModel
-                {
-                    Id = s.Id,
-                    SystemSettingCode = s.SystemSettingCode,
-                    SystemSettingName = s.SystemSettingName,
-                    SettingGroup = s.SettingGroup,
-                    SettingKey = s.SettingKey,
-                    SettingValue = s.SettingValue,
-                    ValueType = s.ValueType,
-                    IsDelete = s.IsDelete,
-                    Note = s.Note,
-                    CreatedAt = s.CreatedAt,
-                    CreatedBy = s.CreatedBy,
-                    UpdatedAt = s.UpdatedAt,
-                    UpdatedBy = s.UpdatedBy
-                })
-                .FirstOrDefaultAsync();
-
-            if (dbItem is not null)
-                return dbItem;
-
-            var defaultSetting = DefaultSettings.FirstOrDefault(d =>
-                string.Equals(d.SettingKey, settingKey, StringComparison.OrdinalIgnoreCase));
-
-            if (defaultSetting is null)
-                return null;
-
-            return new SystemSettingModel
-            {
-                Id = Guid.Empty,
-                SystemSettingCode = defaultSetting.SettingKey,
-                SystemSettingName = defaultSetting.SystemSettingName,
-                SettingGroup = defaultSetting.SettingGroup,
-                SettingKey = defaultSetting.SettingKey,
-                SettingValue = defaultSetting.SettingValue,
-                ValueType = defaultSetting.ValueType,
-                IsDelete = false
-            };
-        }
-
         private async Task<SystemBrandingModel> QueryBrandingAsync()
         {
             var items = await _dbSet.AsNoTracking()
                 .Where(s => s.IsDelete != true
-                    && (s.SettingKey == "OrgName" || s.SettingKey == "OrgLogoUrl" || s.SettingKey == "IndustrySector"))
+                    && (s.SettingKey == AppConstants.OrgName
+                        || s.SettingKey == AppConstants.OrgLogoUrl
+                        || s.SettingKey == AppConstants.IndustrySector))
                 .Select(s => new
                 {
                     s.SettingKey,
@@ -552,28 +472,25 @@ namespace NexusOS.BLL.Services
                     StringComparer.OrdinalIgnoreCase);
 
             var defaultOrgName = DefaultSettings
-                .FirstOrDefault(d => string.Equals(d.SettingKey, "OrgName", StringComparison.OrdinalIgnoreCase))
+                .FirstOrDefault(d => string.Equals(d.SettingKey, AppConstants.OrgName, StringComparison.OrdinalIgnoreCase))
                 ?.SettingValue ?? string.Empty;
 
             var defaultOrgLogoUrl = DefaultSettings
-                .FirstOrDefault(d => string.Equals(d.SettingKey, "OrgLogoUrl", StringComparison.OrdinalIgnoreCase))
+                .FirstOrDefault(d => string.Equals(d.SettingKey, AppConstants.OrgLogoUrl, StringComparison.OrdinalIgnoreCase))
                 ?.SettingValue ?? string.Empty;
 
             var defaultIndustrySector = DefaultSettings
-                .FirstOrDefault(d => string.Equals(d.SettingKey, "IndustrySector", StringComparison.OrdinalIgnoreCase))
+                .FirstOrDefault(d => string.Equals(d.SettingKey, AppConstants.IndustrySector, StringComparison.OrdinalIgnoreCase))
                 ?.SettingValue ?? string.Empty;
 
             return new SystemBrandingModel
             {
-                OrgName = valuesByKey.TryGetValue("OrgName", out var orgName) && !string.IsNullOrWhiteSpace(orgName)
-                    ? orgName.Trim()
-                    : defaultOrgName,
-                OrgLogoUrl = valuesByKey.TryGetValue("OrgLogoUrl", out var orgLogoUrl)
-                    ? (orgLogoUrl ?? string.Empty).Trim()
-                    : defaultOrgLogoUrl,
-                IndustrySector = valuesByKey.TryGetValue("IndustrySector", out var industrySector)
-                    ? (industrySector ?? string.Empty).Trim()
-                    : defaultIndustrySector
+                OrgName = valuesByKey.TryGetValue(AppConstants.OrgName, out var orgName) && !string.IsNullOrWhiteSpace(orgName)
+                    ? orgName.Trim() : defaultOrgName,
+                OrgLogoUrl = valuesByKey.TryGetValue(AppConstants.OrgLogoUrl, out var orgLogoUrl)
+                    ? (orgLogoUrl ?? string.Empty).Trim() : defaultOrgLogoUrl,
+                IndustrySector = valuesByKey.TryGetValue(AppConstants.IndustrySector, out var industrySector)
+                    ? (industrySector ?? string.Empty).Trim() : defaultIndustrySector
             };
         }
 

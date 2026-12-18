@@ -51,6 +51,11 @@
   "RequireLowercase": "Le mot de passe doit contenir au moins une lettre minuscule (a-z).",
   "RequireUppercase": "Le mot de passe doit contenir au moins une lettre majuscule (A-Z).",
   "RequireNonAlphanumeric": "Le mot de passe doit contenir au moins un caractère spécial (!@#$%^&*...).",
-  "RequiredUniqueChars": "Le mot de passe doit contenir suffisamment de caractères uniques distincts."
+  "RequiredUniqueChars": "Le mot de passe doit contenir suffisamment de caractères uniques distincts.",
+
+  "Healthy": "Opérationnel",
+  "Degraded": "Dégradé",
+  "Unhealthy": "Défaillant",
+  "NotConfigured": "Non configuré"
 }
 

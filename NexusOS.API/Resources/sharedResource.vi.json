@@ -51,5 +51,10 @@
   "RequireLowercase": "Mật khẩu phải chứa ít nhất một chữ cái thường (a-z).",
   "RequireUppercase": "Mật khẩu phải chứa ít nhất một chữ cái hoa (A-Z).",
   "RequireNonAlphanumeric": "Mật khẩu phải chứa ít nhất một ký tự đặc biệt (!@#$%^&*...).",
-  "RequiredUniqueChars": "Mật khẩu phải có đủ số lượng ký tự khác nhau."
+  "RequiredUniqueChars": "Mật khẩu phải có đủ số lượng ký tự khác nhau.",
+
+  "Healthy": "Hoạt động tốt",
+  "Degraded": "Suy giảm",
+  "Unhealthy": "Lỗi",
+  "NotConfigured": "Chưa cấu hình"
 }

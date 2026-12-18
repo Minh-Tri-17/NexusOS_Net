@@ -1,4 +1,4 @@
-﻿namespace NexusOS.Util
+namespace NexusOS.Util
 {
     public enum FilterOperator
     {
@@ -62,5 +62,13 @@
         Active,
         Inactive,
         Locked
+    }
+
+    public enum HealthStatus
+    {
+        Healthy,
+        Degraded,
+        Unhealthy,
+        NotConfigured
     }
 }

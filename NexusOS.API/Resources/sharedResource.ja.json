@@ -51,6 +51,11 @@
   "RequireLowercase": "パスワードには少なくとも1つの小文字 (a-z) を含める必要があります。",
   "RequireUppercase": "パスワードには少なくとも1つの大文字 (A-Z) を含める必要があります。",
   "RequireNonAlphanumeric": "パスワードには少なくとも1つの特殊文字 (!@#$%^&*...) を含める必要があります。",
-  "RequiredUniqueChars": "パスワードには十分な種類の一意な文字を含める必要があります。"
+  "RequiredUniqueChars": "パスワードには十分な種類の一意な文字を含める必要があります。",
+
+  "Healthy": "正常",
+  "Degraded": "低下",
+  "Unhealthy": "異常",
+  "NotConfigured": "未設定"
 }
 

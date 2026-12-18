@@ -5,7 +5,6 @@ namespace NexusOS.BLL.Interfaces
     public interface ISystemSettingService
     {
         Task<APIResults<List<SystemSettingModel>>> GetAllSettings(string? group = null);
-        Task<APIResults<SystemSettingModel>> GetLatestSetting(string settingKey);
         Task<APIResults<SystemBrandingModel>> GetBranding();
         Task<APIResults<bool>> SaveBatch(List<SystemSettingBatchItemModel> items);
         Task<APIResults<bool>> ResetDefaults();

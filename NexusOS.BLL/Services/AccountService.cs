@@ -10,6 +10,7 @@ using NexusOS.DAL.Models;
 using NexusOS.MB;
 using NexusOS.Util;
 using StackExchange.Redis;
+using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -154,7 +155,8 @@ namespace NexusOS.BLL.Services
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
             DateTime expirationTime = request.Remember
-                ? DateTime.UtcNow.AddMonths(1) : DateTime.UtcNow.AddDays(1); // UtcNow để không lỗi khi server khác timezone
+                ? DateTime.UtcNow.AddMonths(1)
+                : DateTime.UtcNow.Add(await GetSessionTimeoutAsync()); // UtcNow để không lỗi khi server khác timezone
 
             var token = new JwtSecurityToken(tokenIssuer, tokenIssuer, claims,
                expires: expirationTime, signingCredentials: creds);
@@ -550,6 +552,41 @@ namespace NexusOS.BLL.Services
 
             bytes = Array.Empty<byte>();
             return false;
+        }
+
+        private async Task<TimeSpan> GetSessionTimeoutAsync()
+        {
+            var settingValue = await _context.SystemSettings
+                .AsNoTracking()
+                .Where(s => s.IsDelete != true && s.SettingKey == AppConstants.SessionTimeout)
+                .OrderByDescending(s => s.UpdatedAt ?? s.CreatedAt)
+                .Select(s => s.SettingValue)
+                .FirstOrDefaultAsync();
+
+            return ParseSessionTimeout(settingValue);
+        }
+
+        private static TimeSpan ParseSessionTimeout(string? value)
+        {
+            var defaultTimeout = TimeSpan.FromMinutes(30);
+            if (string.IsNullOrWhiteSpace(value))
+                return defaultTimeout;
+
+            var parts = value.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0
+                || !double.TryParse(parts[0], NumberStyles.Any, CultureInfo.InvariantCulture, out var amount)
+                || amount <= 0)
+                return defaultTimeout;
+
+            var unit = parts.Length > 1 ? parts[1].ToLowerInvariant() : "min";
+            if (unit.StartsWith("hour") || unit.StartsWith("hr") || unit == "h")
+                return TimeSpan.FromHours(amount);
+            if (unit.StartsWith("day") || unit == "d")
+                return TimeSpan.FromDays(amount);
+            if (unit.StartsWith("min") || unit == "m")
+                return TimeSpan.FromMinutes(amount);
+
+            return defaultTimeout;
         }
 
         #endregion

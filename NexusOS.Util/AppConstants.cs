@@ -38,6 +38,15 @@ namespace NexusOS.Util
 
         #endregion
 
+        #region SystemSetting
+
+        public const string OrgName = "OrgName";
+        public const string OrgLogoUrl = "OrgLogoUrl";
+        public const string IndustrySector = "IndustrySector";
+        public const string SessionTimeout = "SessionTimeout";
+
+        #endregion
+
         #region Format
 
         // File & Export
