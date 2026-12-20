@@ -11,16 +11,13 @@ namespace NexusOS.BLL.Services
 
         private const string VersionKey = "permission:version";
         private readonly NexusOsContext _context;
-        private readonly IRedisCacheService _cache;
         private readonly CacheHelpers _cacheHelpers;
 
         public PermissionService(
             NexusOsContext context,
-            IRedisCacheService cache,
             CacheHelpers cacheHelpers)
         {
             _context = context;
-            _cache = cache;
             _cacheHelpers = cacheHelpers;
         }
 
@@ -37,58 +34,34 @@ namespace NexusOS.BLL.Services
             if (userId == Guid.Empty)
                 return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            string? cacheKey = null;
-
-            if (!_cacheHelpers.IsCacheDisabled)
-            {
-                try
+            var permissions = await _cacheHelpers.GetOrSetAsync(
+                VersionKey,
+                version => $"permissions:v2:{version}:user:{userId}",
+                async () =>
                 {
-                    var version = await _cacheHelpers.GetCacheVersionAsync(VersionKey);
-                    cacheKey = $"permissions:v2:{version}:user:{userId}";
+                    var rawPermissions = await
+                        (from ur in _context.UserRoles.AsNoTracking()
+                         join r in _context.Roles.AsNoTracking() on ur.RoleId equals r.Id
+                         join rp in _context.RolePermissions.AsNoTracking() on r.Id equals rp.RoleId
+                         where ur.UserId == userId
+                             && ur.IsDelete != true
+                             && ur.IsActive != false
+                             && r.IsDelete != true
+                             && r.IsActive != false
+                             && rp.IsDelete != true
+                             && rp.IsGranted == true
+                             && !string.IsNullOrWhiteSpace(rp.PermissionCode)
+                         select new { rp.PermissionCode, rp.PermissionValue })
+                        .ToListAsync();
 
-                    var cached = await _cache.GetAsync<List<string>>(cacheKey);
-                    if (cached != null)
-                        return new HashSet<string>(cached, StringComparer.OrdinalIgnoreCase); // OrdinalIgnoreCase giúp xác định không phân biệt hoa thường
-                }
-                catch
-                {
-                    _cacheHelpers.DisableCache();
-                }
-            }
-
-            var rawPermissions = await
-                (from ur in _context.UserRoles.AsNoTracking()
-                 join r in _context.Roles.AsNoTracking() on ur.RoleId equals r.Id
-                 join rp in _context.RolePermissions.AsNoTracking() on r.Id equals rp.RoleId
-                 where ur.UserId == userId
-                     && ur.IsDelete != true
-                     && ur.IsActive != false
-                     && r.IsDelete != true
-                     && r.IsActive != false
-                     && rp.IsDelete != true
-                     && rp.IsGranted == true
-                     && !string.IsNullOrWhiteSpace(rp.PermissionCode)
-                 select new { rp.PermissionCode, rp.PermissionValue })
-                .ToListAsync();
-
-            var permissions = rawPermissions
-                .Select(x => !string.IsNullOrWhiteSpace(x.PermissionValue)
-                    ? $"{x.PermissionCode!.Trim()}.{x.PermissionValue.Trim()}"
-                    : x.PermissionCode!.Trim())
-                .Distinct(StringComparer.OrdinalIgnoreCase) // OrdinalIgnoreCase giúp xác định không phân biệt hoa thường
-                .ToList();
-
-            if (cacheKey != null && !_cacheHelpers.IsCacheDisabled)
-            {
-                try
-                {
-                    await _cache.SetAsync(cacheKey, permissions, TimeSpan.FromMinutes(30));
-                }
-                catch
-                {
-                    _cacheHelpers.DisableCache();
-                }
-            }
+                    return rawPermissions
+                        .Select(x => !string.IsNullOrWhiteSpace(x.PermissionValue)
+                            ? $"{x.PermissionCode!.Trim()}.{x.PermissionValue.Trim()}"
+                            : x.PermissionCode!.Trim())
+                        .Distinct(StringComparer.OrdinalIgnoreCase) // OrdinalIgnoreCase giúp xác định không phân biệt hoa thường
+                        .ToList();
+                },
+                TimeSpan.FromMinutes(30));
 
             return new HashSet<string>(permissions, StringComparer.OrdinalIgnoreCase); // OrdinalIgnoreCase giúp xác định không phân biệt hoa thường
         }

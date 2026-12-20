@@ -19,7 +19,6 @@ namespace NexusOS.BLL.Services
         private readonly ICurrentUserService _currentUser;
         private readonly DbSet<SystemSetting> _dbSet;
         private readonly IStringLocalizer<SharedResource> _localizer;
-        private readonly IRedisCacheService _cache;
         private readonly CacheHelpers _cacheHelper;
         private readonly IConnectionMultiplexer _redisConnection;
         private readonly IConfiguration _configuration;
@@ -55,14 +54,13 @@ namespace NexusOS.BLL.Services
         ];
 
         public SystemSettingService(NexusOsContext context, ICurrentUserService currentUser,
-            IStringLocalizer<SharedResource> localizer, IRedisCacheService cache, CacheHelpers cacheHelper,
+            IStringLocalizer<SharedResource> localizer, CacheHelpers cacheHelper,
             IConnectionMultiplexer redisConnection, IConfiguration configuration, IHostEnvironment hostEnvironment)
         {
             _context = context;
             _currentUser = currentUser;
             _localizer = localizer;
             _dbSet = _context.Set<SystemSetting>();
-            _cache = cache;
             _cacheHelper = cacheHelper;
             _redisConnection = redisConnection;
             _configuration = configuration;
@@ -77,64 +75,24 @@ namespace NexusOS.BLL.Services
         {
             var normalizedGroup = string.IsNullOrWhiteSpace(group) ? "all" : group.Trim().ToLowerInvariant();
 
-            if (!_cacheHelper.IsCacheDisabled)
-            {
-                try
-                {
-                    var version = await _cacheHelper.GetCacheVersionAsync(VersionKey);
-                    var cacheKey = $"system_setting:list:{version}:{normalizedGroup}";
+            var items = await _cacheHelper.GetOrSetAsync(
+                VersionKey,
+                version => $"system_setting:list:{version}:{normalizedGroup}",
+                () => QuerySettingsByGroupAsync(group),
+                TimeSpan.FromMinutes(5));
 
-                    var cached = await _cache.GetAsync<List<SystemSettingModel>>(cacheKey);
-                    if (cached is not null)
-                        return APIResults<List<SystemSettingModel>>.Success(cached, _localizer[Messages.GetListResultSuccess]);
-
-                    var items = await QuerySettingsByGroupAsync(group);
-
-                    var currentVersion = await _cacheHelper.GetCacheVersionAsync(VersionKey);
-                    if (version == currentVersion)
-                        await _cache.SetAsync(cacheKey, items, TimeSpan.FromMinutes(5));
-
-                    return APIResults<List<SystemSettingModel>>.Success(items, _localizer[Messages.GetListResultSuccess]);
-                }
-                catch (Exception ex) when (ex is RedisException or TimeoutException)
-                {
-                    _cacheHelper.DisableCache();
-                }
-            }
-
-            var fallbackItems = await QuerySettingsByGroupAsync(group);
-            return APIResults<List<SystemSettingModel>>.Success(fallbackItems, _localizer[Messages.GetListResultSuccess]);
+            return APIResults<List<SystemSettingModel>>.Success(items, _localizer[Messages.GetListResultSuccess]);
         }
 
         public async Task<APIResults<SystemBrandingModel>> GetBranding()
         {
-            if (!_cacheHelper.IsCacheDisabled)
-            {
-                try
-                {
-                    var version = await _cacheHelper.GetCacheVersionAsync(VersionKey);
-                    var cacheKey = $"system_setting:branding:{version}";
+            var branding = await _cacheHelper.GetOrSetAsync(
+                VersionKey,
+                version => $"system_setting:branding:{version}",
+                () => QueryBrandingAsync(),
+                TimeSpan.FromMinutes(5));
 
-                    var cached = await _cache.GetAsync<SystemBrandingModel>(cacheKey);
-                    if (cached is not null)
-                        return APIResults<SystemBrandingModel>.Success(cached, _localizer[Messages.GetResultSuccess]);
-
-                    var branding = await QueryBrandingAsync();
-
-                    var currentVersion = await _cacheHelper.GetCacheVersionAsync(VersionKey);
-                    if (version == currentVersion)
-                        await _cache.SetAsync(cacheKey, branding, TimeSpan.FromMinutes(5));
-
-                    return APIResults<SystemBrandingModel>.Success(branding, _localizer[Messages.GetResultSuccess]);
-                }
-                catch (Exception ex) when (ex is RedisException or TimeoutException)
-                {
-                    _cacheHelper.DisableCache();
-                }
-            }
-
-            var fallbackBranding = await QueryBrandingAsync();
-            return APIResults<SystemBrandingModel>.Success(fallbackBranding, _localizer[Messages.GetResultSuccess]);
+            return APIResults<SystemBrandingModel>.Success(branding, _localizer[Messages.GetResultSuccess]);
         }
 
         public async Task<APIResults<bool>> SaveBatch(List<SystemSettingBatchItemModel> items)
