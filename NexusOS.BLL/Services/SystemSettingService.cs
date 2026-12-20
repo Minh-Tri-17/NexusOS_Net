@@ -37,9 +37,9 @@ namespace NexusOS.BLL.Services
 
             // Organization
             new() { SettingGroup = "Organization", SettingKey = AppConstants.OrgLogoUrl, SettingValue = "", ValueType = "String", SystemSettingName = "Organization Logo URL" },
-            new() { SettingGroup = "Organization", SettingKey = AppConstants.OrgName, SettingValue = "NexusOS Corporation", ValueType = "String", SystemSettingName = "Organization Name" },
-            new() { SettingGroup = "Organization", SettingKey = AppConstants.IndustrySector, SettingValue = "Technology & Software", ValueType = "String", SystemSettingName = "Industry Sector" },
-            new() { SettingGroup = "Organization", SettingKey = "CompanySize", SettingValue = "500 - 1,000 employees", ValueType = "String", SystemSettingName = "Company Size" },
+            new() { SettingGroup = "Organization", SettingKey = AppConstants.OrgName, SettingValue = "NexusOS", ValueType = "String", SystemSettingName = "Organization Name" },
+            new() { SettingGroup = "Organization", SettingKey = AppConstants.IndustrySector, SettingValue = "Human Resource & Enterprise resource", ValueType = "String", SystemSettingName = "Industry Sector" },
+            new() { SettingGroup = "Organization", SettingKey = "CompanySize", SettingValue = "100 - 500 employees", ValueType = "String", SystemSettingName = "Company Size" },
             new() { SettingGroup = "Organization", SettingKey = "Timezone", SettingValue = "(GMT+07:00) Bangkok, Hanoi, Jakarta", ValueType = "String", SystemSettingName = "Timezone" },
             new() { SettingGroup = "Organization", SettingKey = "BaseCurrency", SettingValue = "VND (₫) - Vietnamese Dong", ValueType = "String", SystemSettingName = "Base Currency" },
             new() { SettingGroup = "Organization", SettingKey = "DefaultLanguage", SettingValue = "Vietnamese (Tiếng Việt)", ValueType = "String", SystemSettingName = "Default Language" },
