@@ -711,19 +711,14 @@ namespace NexusOS.Util
         /// <returns></returns>
         private static object? FormatValue(object? value)
         {
-            switch (value)
+            return value switch
             {
-                case null:
-                    return null;
-                case DateTime dt:
-                    return dt.ToString(AppConstants.DateTimeFormatDash);
-                case bool b:
-                    return b ? "True" : "False";
-                case Enum e:
-                    return e.ToString();
-                default:
-                    return value.ToString();
-            }
+                null => null,
+                DateTime dt => dt.ToString(AppConstants.DateTimeFormatDash),
+                bool b => b ? "True" : "False",
+                Enum e => e.ToString(),
+                _ => value.ToString()
+            };
         }
 
         #endregion
