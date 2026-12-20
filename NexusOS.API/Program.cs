@@ -291,22 +291,30 @@ builder.Services.AddJsonLocalization(options =>
 
 builder.Services.AddMemoryCache();
 
-builder.Services.AddStackExchangeRedisCache(options =>
+var redisConnectionString = builder.Configuration.GetConnectionString(AppConstants.Redis);
+if (!string.IsNullOrWhiteSpace(redisConnectionString))
 {
-    options.Configuration = builder.Configuration.GetConnectionString(AppConstants.Redis);
-    options.InstanceName = AppConstants.RedisInstanceName;
-});
+    builder.Services.AddStackExchangeRedisCache(options =>
+    {
+        options.Configuration = redisConnectionString;
+        options.InstanceName = AppConstants.RedisInstanceName;
+    });
 
-//  Hỗ trợ các thao tác nâng cao như INCR để tăng Cache Version nguyên tử, giúp xử lý Cache Invalidation khi nhiều người cập nhật đồng thời
-builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+    //  Hỗ trợ các thao tác nâng cao như INCR để tăng Cache Version nguyên tử, giúp xử lý Cache Invalidation khi nhiều người cập nhật đồng thời
+    builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+    {
+        var options = ConfigurationOptions.Parse(redisConnectionString);
+
+        options.AbortOnConnectFail = false;
+
+        return ConnectionMultiplexer.Connect(options);
+    });
+}
+else
 {
-    var options = ConfigurationOptions.Parse(
-       builder.Configuration.GetConnectionString(AppConstants.Redis)!);
-
-    options.AbortOnConnectFail = false;
-
-    return ConnectionMultiplexer.Connect(options);
-});
+    // Fallback sang bộ nhớ cục bộ khi triển khai không cấu hình ConnectionStrings:Redis
+    builder.Services.AddDistributedMemoryCache();
+}
 
 #endregion
 

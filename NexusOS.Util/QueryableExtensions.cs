@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using NexusOS.MB;
+using System.Globalization;
 using System.Linq.Expressions;
 
 namespace NexusOS.Util
@@ -40,6 +41,18 @@ namespace NexusOS.Util
 
                             break;
                         }
+                    case (nameof(FilterType.String), nameof(FilterOperator.Equal)):
+                        {
+                            var propValue = DataHelpers.GetString(filterValue);
+                            if (!string.IsNullOrWhiteSpace(propValue))
+                            {
+                                var targetValue = propValue.Trim().ToLower();
+                                query = query.Where(s => EF.Property<string>(s!, propName) != null
+                                    && EF.Property<string>(s!, propName).ToLower() == targetValue);
+                            }
+
+                            break;
+                        }
                     case (nameof(FilterType.String), nameof(FilterOperator.Contains)):
                         {
                             var propValue = DataHelpers.GetString(filterValue);
@@ -65,8 +78,12 @@ namespace NexusOS.Util
                         {
                             var propValue = DataHelpers.GetDateTime(filterValue);
                             if (propValue != DateTime.MinValue)
-                                query = query.Where(s => EF.Functions.DateDiffDay(EF.Property<DateTime?>(s!, propName)!.Value,
-                                    propValue) == 0);
+                            {
+                                var startDate = propValue.Date;
+                                var endDate = startDate.AddDays(1);
+                                query = query.Where(s => EF.Property<DateTime?>(s!, propName) >= startDate
+                                    && EF.Property<DateTime?>(s!, propName) < endDate);
+                            }
 
                             break;
                         }
@@ -90,11 +107,9 @@ namespace NexusOS.Util
 
                             break;
                         }
-                    case (nameof(FilterType.Number), nameof(FilterOperator.Equal)):
+                    case (nameof(FilterType.Number), _):
                         {
-                            var propValue = DataHelpers.GetInt(filterValue);
-                            if (propValue != 0)
-                                query = query.Where(s => EF.Property<int?>(s!, propName) == propValue);
+                            query = ApplyNumberFilter(query, propName, propOperator, filterValue);
 
                             break;
                         }
@@ -116,6 +131,117 @@ namespace NexusOS.Util
             return query;
         }
 
+        /// <summary>
+        /// Tạo biểu thức so sánh số động (hỗ trợ int, long, decimal, double, float và cả kiểu nullable)
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="query"></param>
+        /// <param name="propName"></param>
+        /// <param name="propOperator"></param>
+        /// <param name="filterValue"></param>
+        /// <returns></returns>
+        private static IQueryable<T> ApplyNumberFilter<T>(IQueryable<T> query, string propName, string? propOperator, object? filterValue)
+        {
+            var raw = DataHelpers.GetString(filterValue).Trim();
+            if (string.IsNullOrWhiteSpace(raw))
+                return query;
+
+            var propInfo = typeof(T).GetProperty(propName);
+            if (propInfo == null)
+                return query;
+
+            // Lấy kiểu gốc nếu thuộc tính là Nullable (vd: int? -> int, decimal? -> decimal)
+            var targetType = Nullable.GetUnderlyingType(propInfo.PropertyType) ?? propInfo.PropertyType;
+            var parameter = Expression.Parameter(typeof(T), "s");
+            var member = Expression.Property(parameter, propInfo);
+
+            // Tạo biểu thức so sánh giữa cột và giá trị hằng đã ép về đúng kiểu cột
+            Expression? BuildComparison(string? op, object value)
+            {
+                var constant = Expression.Constant(value, propInfo.PropertyType);
+                return op switch
+                {
+                    nameof(FilterOperator.Equal) => Expression.Equal(member, constant),
+                    nameof(FilterOperator.NotEqual) => Expression.NotEqual(member, constant),
+                    nameof(FilterOperator.GreaterThan) => Expression.GreaterThan(member, constant),
+                    nameof(FilterOperator.GreaterOrEqual) => Expression.GreaterThanOrEqual(member, constant),
+                    nameof(FilterOperator.LessThan) => Expression.LessThan(member, constant),
+                    nameof(FilterOperator.LessOrEqual) => Expression.LessThanOrEqual(member, constant),
+                    _ => null
+                };
+            }
+
+            if (propOperator == nameof(FilterOperator.Between))
+            {
+                var parts = raw.Split(',', StringSplitOptions.TrimEntries);
+
+                if (parts.Length > 0 && TryParseNumber(parts[0], targetType, out var minVal))
+                    query = query.Where(Expression.Lambda<Func<T, bool>>(BuildComparison(nameof(FilterOperator.GreaterOrEqual), minVal!)!, parameter));
+
+                if (parts.Length > 1 && TryParseNumber(parts[1], targetType, out var maxVal))
+                    query = query.Where(Expression.Lambda<Func<T, bool>>(BuildComparison(nameof(FilterOperator.LessOrEqual), maxVal!)!, parameter));
+
+                return query;
+            }
+
+            if (!TryParseNumber(raw, targetType, out var parsedValue))
+                return query;
+
+            var body = BuildComparison(propOperator, parsedValue!);
+            return body != null ? query.Where(Expression.Lambda<Func<T, bool>>(body, parameter)) : query;
+        }
+
+        private static bool TryParseNumber(string raw, Type targetType, out object? value)
+        {
+            value = null;
+            if (string.IsNullOrWhiteSpace(raw))
+                return false;
+
+            if (targetType == typeof(int)
+                && int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var i))
+            {
+                value = i;
+                return true;
+            }
+
+            if (targetType == typeof(long)
+                && long.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var l))
+            {
+                value = l;
+                return true;
+            }
+
+            if (targetType == typeof(decimal)
+                && decimal.TryParse(raw, NumberStyles.Any, CultureInfo.InvariantCulture, out var m))
+            {
+                value = m;
+                return true;
+            }
+
+            if (targetType == typeof(double)
+                && double.TryParse(raw, NumberStyles.Any, CultureInfo.InvariantCulture, out var d))
+            {
+                value = d;
+                return true;
+            }
+
+            if (targetType == typeof(float)
+                && float.TryParse(raw, NumberStyles.Any, CultureInfo.InvariantCulture, out var f))
+            {
+                value = f;
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Tạo biểu thức điều kiện OR (LIKE không phân biệt hoa thường) trên nhiều thuộc tính cùng lúc
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="propNames"></param>
+        /// <param name="targetValue"></param>
+        /// <returns></returns>
         private static Expression<Func<T, bool>> CombineOr<T>(IEnumerable<string> propNames, string targetValue)
         {
             Expression<Func<T, bool>> predicate = s => false;

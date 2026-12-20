@@ -33,13 +33,13 @@ namespace NexusOS.BLL.Services
         private readonly MailHelpers _mailHelpers; // Dùng để quản lý việc gửi email
         private readonly ICurrentUserService _currentUser; // Dùng để lấy thông tin người dùng hiện tại
         private readonly IPermissionService _permissionService; // Dùng để lấy danh sách quyền của người dùng
-        private readonly IConnectionMultiplexer _redis; // Lưu trữ OTP phân tán trên Redis kèm TTL
+        private readonly IConnectionMultiplexer? _redis; // Lưu trữ OTP phân tán trên Redis kèm TTL
         private readonly IMemoryCache _memoryCache; // Fallback lưu OTP trên RAM kèm TTL khi Redis chưa chạy
 
         public AccountService(NexusOsContext context, IConfiguration config,
             IStringLocalizer<SharedResource> localizer, IOptions<IdentityOptions> options, MailHelpers mailHelpers,
-            ICurrentUserService currentUser, IPermissionService permissionService, IConnectionMultiplexer redis,
-            IMemoryCache memoryCache)
+            ICurrentUserService currentUser, IPermissionService permissionService,
+            IMemoryCache memoryCache, IConnectionMultiplexer? redis = null)
         {
             _context = context;
             _config = config;
@@ -48,8 +48,8 @@ namespace NexusOS.BLL.Services
             _mailHelpers = mailHelpers;
             _currentUser = currentUser;
             _permissionService = permissionService;
-            _redis = redis;
             _memoryCache = memoryCache;
+            _redis = redis;
         }
 
         #endregion
@@ -239,7 +239,7 @@ namespace NexusOS.BLL.Services
 
         private async Task<bool> IsOtpVerifiedAsync(string otpKey)
         {
-            if (_redis.IsConnected)
+            if (_redis is { IsConnected: true })
             {
                 try
                 {
@@ -270,7 +270,7 @@ namespace NexusOS.BLL.Services
 
         private async Task RemoveOtpAsync(string otpKey)
         {
-            if (_redis.IsConnected)
+            if (_redis is { IsConnected: true })
             {
                 try
                 {
@@ -360,7 +360,7 @@ namespace NexusOS.BLL.Services
 
             // Ưu tiên lưu vào Redis Hash kèm TTL tự động hủy; fallback sang IMemoryCache nếu Redis chưa chạy
             var otpKey = $"{AppConstants.OtpKeyPrefix}{email}";
-            if (_redis.IsConnected)
+            if (_redis is { IsConnected: true })
             {
                 try
                 {
@@ -418,7 +418,7 @@ namespace NexusOS.BLL.Services
         {
             var otpKey = $"{AppConstants.OtpKeyPrefix}{email}";
 
-            if (_redis.IsConnected)
+            if (_redis is { IsConnected: true })
             {
                 try
                 {
@@ -435,7 +435,7 @@ namespace NexusOS.BLL.Services
 
         private async Task<string> ValidateOtpFromRedis(string otpKey, string otp)
         {
-            var db = _redis.GetDatabase();
+            var db = _redis!.GetDatabase();
             var entries = await db.HashGetAllAsync(otpKey);
 
             if (entries.Length == 0)

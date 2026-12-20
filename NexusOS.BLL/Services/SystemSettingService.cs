@@ -20,7 +20,7 @@ namespace NexusOS.BLL.Services
         private readonly DbSet<SystemSetting> _dbSet;
         private readonly IStringLocalizer<SharedResource> _localizer;
         private readonly CacheHelpers _cacheHelper;
-        private readonly IConnectionMultiplexer _redisConnection;
+        private readonly IConnectionMultiplexer? _redis;
         private readonly IConfiguration _configuration;
         private readonly IHostEnvironment _hostEnvironment;
 
@@ -55,16 +55,17 @@ namespace NexusOS.BLL.Services
 
         public SystemSettingService(NexusOsContext context, ICurrentUserService currentUser,
             IStringLocalizer<SharedResource> localizer, CacheHelpers cacheHelper,
-            IConnectionMultiplexer redisConnection, IConfiguration configuration, IHostEnvironment hostEnvironment)
+            IConfiguration configuration, IHostEnvironment hostEnvironment,
+            IConnectionMultiplexer? redis = null)
         {
             _context = context;
             _currentUser = currentUser;
             _localizer = localizer;
             _dbSet = _context.Set<SystemSetting>();
             _cacheHelper = cacheHelper;
-            _redisConnection = redisConnection;
             _configuration = configuration;
             _hostEnvironment = hostEnvironment;
+            _redis = redis;
         }
 
         #endregion
@@ -229,7 +230,9 @@ namespace NexusOS.BLL.Services
             HealthStatus redisStatus;
             try
             {
-                redisStatus = _redisConnection.IsConnected ? HealthStatus.Healthy : HealthStatus.Degraded;
+                redisStatus = _redis is null
+                    ? HealthStatus.NotConfigured
+                    : (_redis.IsConnected ? HealthStatus.Healthy : HealthStatus.Degraded);
             }
             catch
             {

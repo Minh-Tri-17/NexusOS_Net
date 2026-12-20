@@ -9,19 +9,22 @@ namespace NexusOS.Util
     public class CacheHelpers
     {
         private static readonly TimeSpan Cooldown = TimeSpan.FromSeconds(30); // Thời gian tạm tắt cache khi Redis gặp sự cố
-        private readonly IConnectionMultiplexer _redis;
+        private readonly IConnectionMultiplexer? _redis;
         private readonly IDistributedCache _cache;
         private long _disabledUntilTick; // Mốc thời gian (ms từ lúc server khởi động) kết thúc cooldown
-        public bool IsCacheDisabled => !_redis.IsConnected || Environment.TickCount64 < Volatile.Read(ref _disabledUntilTick); // Tắt cache nếu Redis mất kết nối hoặc đang trong thời gian cooldown
+        public bool IsCacheDisabled => _redis is not { IsConnected: true } || Environment.TickCount64 < Volatile.Read(ref _disabledUntilTick); // Tắt cache nếu Redis chưa cấu hình, mất kết nối hoặc đang trong thời gian cooldown
 
-        public CacheHelpers(IConnectionMultiplexer redis, IDistributedCache cache)
+        public CacheHelpers(IDistributedCache cache, IConnectionMultiplexer? redis = null)
         {
-            _redis = redis;
             _cache = cache;
+            _redis = redis;
         }
 
         public async Task<string> GetCacheVersionAsync(string key)
         {
+            if (_redis is null)
+                return "0";
+
             var db = _redis.GetDatabase();
             var version = await db.StringGetAsync(key);
 
@@ -98,8 +101,7 @@ namespace NexusOS.Util
 
         public async Task InvalidateCacheAsync(string key)
         {
-            if (IsCacheDisabled)
-                return;
+            if (IsCacheDisabled || _redis is null) return;
 
             try
             {

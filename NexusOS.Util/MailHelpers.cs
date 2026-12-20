@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;
 using NexusOS.MB;
 using System.Net;
 using System.Net.Mail;
@@ -17,13 +17,23 @@ namespace NexusOS.Util
 
         public async Task<bool> SendMail(MailModel mail)
         {
+            if (mail == null) return false;
+
             try
             {
-                var host = DataHelpers.GetString(_config!["ConfigMail:SMTPHost"]);
+                var host = DataHelpers.GetString(_config!["ConfigMail:SMTPHost"]).Trim();
                 var port = DataHelpers.GetInt(_config["ConfigMail:SMTPPort"]);
-                var fromEmail = DataHelpers.GetString(_config["ConfigMail:FromEmail"]);
+                var fromEmail = DataHelpers.GetString(_config["ConfigMail:FromEmail"]).Trim();
                 var appPassword = DataHelpers.GetString(_config["ConfigMail:EmailPassword"]);
                 var fromName = DataHelpers.GetString(_config["ConfigMail:FromName"]);
+                var toEmail = DataHelpers.GetString(mail.To).Trim();
+
+                if (string.IsNullOrWhiteSpace(host) || port is <= 0 or > 65535)
+                    return false;
+
+                if (!MailAddress.TryCreate(fromEmail, fromName, out var fromAddress) ||
+                    !MailAddress.TryCreate(toEmail, out var toAddress))
+                    return false;
 
                 using (var smtpClient = new SmtpClient(host, port))
                 {
@@ -35,8 +45,8 @@ namespace NexusOS.Util
 
                     using (var mailMessage = new MailMessage())
                     {
-                        mailMessage.From = new MailAddress(fromEmail, fromName);
-                        mailMessage.To.Add(new MailAddress(DataHelpers.GetString(mail.To)));
+                        mailMessage.From = fromAddress;
+                        mailMessage.To.Add(toAddress);
                         mailMessage.Subject = DataHelpers.GetString(mail.Subject);
                         mailMessage.Body = DataHelpers.GetString(mail.Body);
                         mailMessage.IsBodyHtml = true;
@@ -46,8 +56,14 @@ namespace NexusOS.Util
                         {
                             foreach (var cc in mail.CC)
                             {
-                                if (!string.IsNullOrWhiteSpace(cc))
-                                    mailMessage.CC.Add(new MailAddress(cc));
+                                var trimmedCc = cc?.Trim();
+                                if (string.IsNullOrWhiteSpace(trimmedCc))
+                                    continue;
+
+                                if (!MailAddress.TryCreate(trimmedCc, out var ccAddress))
+                                    return false;
+
+                                mailMessage.CC.Add(ccAddress);
                             }
                         }
 
@@ -55,8 +71,14 @@ namespace NexusOS.Util
                         {
                             foreach (var bcc in mail.BCC)
                             {
-                                if (!string.IsNullOrWhiteSpace(bcc))
-                                    mailMessage.Bcc.Add(new MailAddress(bcc));
+                                var trimmedBcc = bcc?.Trim();
+                                if (string.IsNullOrWhiteSpace(trimmedBcc))
+                                    continue;
+
+                                if (!MailAddress.TryCreate(trimmedBcc, out var bccAddress))
+                                    return false;
+
+                                mailMessage.Bcc.Add(bccAddress);
                             }
                         }
 
@@ -79,7 +101,7 @@ namespace NexusOS.Util
 
                 return true;
             }
-            catch (SmtpException)
+            catch (Exception ex) when (ex is SmtpException or FormatException or ArgumentException or InvalidOperationException)
             {
                 return false;
             }
