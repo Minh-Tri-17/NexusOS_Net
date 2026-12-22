@@ -77,8 +77,8 @@ namespace NexusOS.BLL.Services
                 // Bắt đầu một giao dịch mới để nhóm các thao tác cơ sở dữ liệu lại với nhau.
                 await using var transaction = await _context.Database.BeginTransactionAsync();
 
-                TEntity entity = await _dbSet.FindAsync(id);
-                if (entity == null)
+                TEntity? entity = await _dbSet.FindAsync(id);
+                if (entity == null || entity.IsDelete == true)
                     return APIResults<bool>.Failure(_localizer[Messages.NotFoundUpdate]);
 
                 await BeforeSaveAsync(request, entity, false);
@@ -145,7 +145,7 @@ namespace NexusOS.BLL.Services
         public virtual async Task<APIResults<TModel>> GetOne(Guid id)
         {
             IQueryable<TEntity> query = _dbSet.AsNoTracking() // Tắt cơ chế "theo dõi thay đổi" (Change Tracking) của Entity Framework
-                .Where(s => s.Id == id);
+                .Where(s => s.Id == id && s.IsDelete != true);
 
             TModel? model;
             var projectedQuery = ProjectToModel(query);

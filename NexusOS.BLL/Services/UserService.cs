@@ -111,10 +111,13 @@ namespace NexusOS.BLL.Services
 
         protected override async Task AfterSaveAsync(UserModel request, User entity)
         {
+            if (request.RoleIds == null)
+                return;
+
             var existingRoles = _context.UserRoles.Where(x => x.UserId == entity.Id);
             _context.UserRoles.RemoveRange(existingRoles);
 
-            if (request.RoleIds != null && request.RoleIds.Any())
+            if (request.RoleIds.Any())
             {
                 var userRoles = request.RoleIds
                     .Select(roleId => DataHelpers.GetGuid(roleId))
