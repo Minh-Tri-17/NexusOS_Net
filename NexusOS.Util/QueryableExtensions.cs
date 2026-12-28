@@ -171,15 +171,15 @@ namespace NexusOS.Util
                 };
             }
 
-            if (propOperator == nameof(FilterOperator.Between))
+            if (propOperator == FilterOperator.Between.ToString())
             {
                 var parts = raw.Split(',', StringSplitOptions.TrimEntries);
 
                 if (parts.Length > 0 && TryParseNumber(parts[0], targetType, out var minVal))
-                    query = query.Where(Expression.Lambda<Func<T, bool>>(BuildComparison(nameof(FilterOperator.GreaterOrEqual), minVal!)!, parameter));
+                    query = query.Where(Expression.Lambda<Func<T, bool>>(BuildComparison(FilterOperator.GreaterOrEqual.ToString(), minVal!)!, parameter));
 
                 if (parts.Length > 1 && TryParseNumber(parts[1], targetType, out var maxVal))
-                    query = query.Where(Expression.Lambda<Func<T, bool>>(BuildComparison(nameof(FilterOperator.LessOrEqual), maxVal!)!, parameter));
+                    query = query.Where(Expression.Lambda<Func<T, bool>>(BuildComparison(FilterOperator.LessOrEqual.ToString(), maxVal!)!, parameter));
 
                 return query;
             }

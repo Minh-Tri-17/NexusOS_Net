@@ -59,16 +59,83 @@ namespace NexusOS.Util
 
     public enum UserStatus
     {
+        /// <summary>
+        /// Đang hoạt động
+        /// </summary>
         Active,
+
+        /// <summary>
+        /// Ngừng hoạt động
+        /// </summary>
         Inactive,
+
+        /// <summary>
+        /// Đã bị khóa
+        /// </summary>
         Locked
     }
 
     public enum HealthStatus
     {
+        /// <summary>
+        /// Hoạt động bình thường
+        /// </summary>
         Healthy,
+
+        /// <summary>
+        /// Hoạt động suy giảm / chậm
+        /// </summary>
         Degraded,
+
+        /// <summary>
+        /// Lỗi / không thể kết nối
+        /// </summary>
         Unhealthy,
+
+        /// <summary>
+        /// Chưa được cấu hình
+        /// </summary>
         NotConfigured
+    }
+
+    public enum LeaveCapStatus
+    {
+        /// <summary>
+        /// Xanh - Bình thường (dưới ngưỡng cảnh báo)
+        /// </summary>
+        Normal,
+
+        /// <summary>
+        /// Vàng - Cảnh báo (sắp chạm hoặc chạm ngưỡng ngày nghỉ trong tháng)
+        /// </summary>
+        Warning,
+
+        /// <summary>
+        /// Đỏ - Vượt ngưỡng (nghỉ quá số ngày tối đa trong tháng)
+        /// </summary>
+        Exceeded
+    }
+
+    public enum ApprovalStatus
+    {
+        /// <summary>
+        /// Chờ duyệt
+        /// </summary>
+        Pending,
+
+        /// <summary>
+        /// Đã duyệt
+        /// </summary>
+        Approved,
+
+        /// <summary>
+        /// Từ chối
+        /// </summary>
+        Rejected,
+
+        /// <summary>
+        /// Đã hủy
+        /// </summary>
+        Cancelled
     }
 }

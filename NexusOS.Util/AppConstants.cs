@@ -47,6 +47,13 @@ namespace NexusOS.Util
 
         #endregion
 
+        #region LeaveRequest
+
+        public const decimal MonthlyLeaveCapDays = 7m;
+        public const decimal MonthlyLeaveWarningDays = 5m;
+
+        #endregion
+
         #region Format
 
         // File & Export

@@ -134,6 +134,9 @@ namespace NexusOS.MB
         public string? LeaveTypeName { get; set; }
         public string? EmployeeName { get; set; }
         public string? Photo { get; set; }
+        public decimal MonthlyTotalDays { get; set; }
+        public int MonthlyCapPercent { get; set; }
+        public string? MonthlyCapStatus { get; set; }
     }
 
     public partial class ContractModel : Contract
