@@ -19,6 +19,9 @@ public partial class CatLeaveType
     [StringLength(250)]
     public string? LeaveTypeName { get; set; }
 
+    [StringLength(50)]
+    public string? LeaveType { get; set; }
+
     public bool? IsDelete { get; set; }
 
     [StringLength(500)]

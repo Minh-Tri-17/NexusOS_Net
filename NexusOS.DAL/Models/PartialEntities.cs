@@ -19,4 +19,5 @@ namespace NexusOS.DAL.Models
     public partial class MailTemplate : IBaseEntity { }
     public partial class NotificationHistory : IBaseEntity { }
     public partial class NotificationTemplate : IBaseEntity { }
+    public partial class SystemSetting : IBaseEntity { }
 }
