@@ -146,7 +146,9 @@ namespace NexusOS.MB
 
     public partial class OvertimeModel : Overtime
     {
-
+        public string? OvertimeTypeName { get; set; }
+        public string? EmployeeName { get; set; }
+        public string? Photo { get; set; }
     }
 
     public partial class ContractModel : Contract

@@ -122,6 +122,18 @@ namespace NexusOS.Util
 
         #endregion
 
+        #region Overtime
+
+        public const string Overtime = "Overtime";
+        public const string OvertimeView = "Overtime.View";
+        public const string OvertimeCreate = "Overtime.Create";
+        public const string OvertimeUpdate = "Overtime.Update";
+        public const string OvertimeDelete = "Overtime.Delete";
+        public const string OvertimeImport = "Overtime.Import";
+        public const string OvertimeExport = "Overtime.Export";
+
+        #endregion
+
         #region User
 
         public const string User = "User";
