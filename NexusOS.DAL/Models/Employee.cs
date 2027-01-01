@@ -131,7 +131,10 @@ public partial class Employee
     public virtual CatJobTitle? JobTitle { get; set; }
 
     [InverseProperty("Employee")]
-    public virtual ICollection<LeaveRequest> LeaveRequests { get; set; } = new List<LeaveRequest>();
+    public virtual ICollection<Leave> Leaves { get; set; } = new List<Leave>();
+
+    [InverseProperty("Employee")]
+    public virtual ICollection<Overtime> Overtimes { get; set; } = new List<Overtime>();
 
     [ForeignKey("ProvinceId")]
     [InverseProperty("Employees")]

@@ -3,7 +3,7 @@ using NexusOS.MB;
 
 namespace NexusOS.BLL.Interfaces
 {
-    public interface ILeaveRequestService : IBaseService<LeaveRequest, LeaveRequestModel>
+    public interface ILeaveService : IBaseService<Leave, LeaveModel>
     {
 
     }

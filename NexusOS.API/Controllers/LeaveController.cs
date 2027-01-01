@@ -7,11 +7,11 @@ namespace NexusOS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class LeaveRequestController : BaseController<ILeaveRequestService, LeaveRequest, LeaveRequestModel>
+    public class LeaveController : BaseController<ILeaveService, Leave, LeaveModel>
     {
         #region Infrastructure
 
-        public LeaveRequestController(ILeaveRequestService appointmentService) : base(appointmentService)
+        public LeaveController(ILeaveService leaveService) : base(leaveService)
         {
 
         }

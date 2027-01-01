@@ -39,6 +39,12 @@ namespace NexusOS.Util
                 .ForMember(dest => dest.IsDelete, opt => opt.Condition((src, dest, srcMember, destMember, context) => !context.Items.TryGetValue(AppConstants.IgnoreAuditFields, out var ignore) || ignore is not true));
 
             // Khi cập nhật (map từ model → entity nhưng bỏ 3 field)
+            CreateMap<CatOvertimeType, CatOvertimeTypeModel>().ReverseMap()
+                .ForMember(dest => dest.CreatedBy, opt => opt.Condition((src, dest, srcMember, destMember, context) => !context.Items.TryGetValue(AppConstants.IgnoreAuditFields, out var ignore) || ignore is not true))
+                .ForMember(dest => dest.CreatedAt, opt => opt.Condition((src, dest, srcMember, destMember, context) => !context.Items.TryGetValue(AppConstants.IgnoreAuditFields, out var ignore) || ignore is not true))
+                .ForMember(dest => dest.IsDelete, opt => opt.Condition((src, dest, srcMember, destMember, context) => !context.Items.TryGetValue(AppConstants.IgnoreAuditFields, out var ignore) || ignore is not true));
+
+            // Khi cập nhật (map từ model → entity nhưng bỏ 3 field)
             CreateMap<CatContractType, CatContractTypeModel>().ReverseMap()
                 .ForMember(dest => dest.CreatedBy, opt => opt.Condition((src, dest, srcMember, destMember, context) => !context.Items.TryGetValue(AppConstants.IgnoreAuditFields, out var ignore) || ignore is not true))
                 .ForMember(dest => dest.CreatedAt, opt => opt.Condition((src, dest, srcMember, destMember, context) => !context.Items.TryGetValue(AppConstants.IgnoreAuditFields, out var ignore) || ignore is not true))
@@ -57,7 +63,13 @@ namespace NexusOS.Util
                 .ForMember(dest => dest.IsDelete, opt => opt.Condition((src, dest, srcMember, destMember, context) => !context.Items.TryGetValue(AppConstants.IgnoreAuditFields, out var ignore) || ignore is not true));
 
             // Khi cập nhật (map từ model → entity nhưng bỏ 3 field)
-            CreateMap<LeaveRequest, LeaveRequestModel>().ReverseMap()
+            CreateMap<Leave, LeaveModel>().ReverseMap()
+                .ForMember(dest => dest.CreatedBy, opt => opt.Condition((src, dest, srcMember, destMember, context) => !context.Items.TryGetValue(AppConstants.IgnoreAuditFields, out var ignore) || ignore is not true))
+                .ForMember(dest => dest.CreatedAt, opt => opt.Condition((src, dest, srcMember, destMember, context) => !context.Items.TryGetValue(AppConstants.IgnoreAuditFields, out var ignore) || ignore is not true))
+                .ForMember(dest => dest.IsDelete, opt => opt.Condition((src, dest, srcMember, destMember, context) => !context.Items.TryGetValue(AppConstants.IgnoreAuditFields, out var ignore) || ignore is not true));
+
+            // Khi cập nhật (map từ model → entity nhưng bỏ 3 field)
+            CreateMap<Overtime, OvertimeModel>().ReverseMap()
                 .ForMember(dest => dest.CreatedBy, opt => opt.Condition((src, dest, srcMember, destMember, context) => !context.Items.TryGetValue(AppConstants.IgnoreAuditFields, out var ignore) || ignore is not true))
                 .ForMember(dest => dest.CreatedAt, opt => opt.Condition((src, dest, srcMember, destMember, context) => !context.Items.TryGetValue(AppConstants.IgnoreAuditFields, out var ignore) || ignore is not true))
                 .ForMember(dest => dest.IsDelete, opt => opt.Condition((src, dest, srcMember, destMember, context) => !context.Items.TryGetValue(AppConstants.IgnoreAuditFields, out var ignore) || ignore is not true));

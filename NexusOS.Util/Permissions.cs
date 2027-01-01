@@ -110,15 +110,15 @@ namespace NexusOS.Util
 
         #endregion
 
-        #region LeaveRequest
+        #region Leave
 
-        public const string LeaveRequest = "LeaveRequest";
-        public const string LeaveRequestView = "LeaveRequest.View";
-        public const string LeaveRequestCreate = "LeaveRequest.Create";
-        public const string LeaveRequestUpdate = "LeaveRequest.Update";
-        public const string LeaveRequestDelete = "LeaveRequest.Delete";
-        public const string LeaveRequestImport = "LeaveRequest.Import";
-        public const string LeaveRequestExport = "LeaveRequest.Export";
+        public const string Leave = "Leave";
+        public const string LeaveView = "Leave.View";
+        public const string LeaveCreate = "Leave.Create";
+        public const string LeaveUpdate = "Leave.Update";
+        public const string LeaveDelete = "Leave.Delete";
+        public const string LeaveImport = "Leave.Import";
+        public const string LeaveExport = "Leave.Export";
 
         #endregion
 

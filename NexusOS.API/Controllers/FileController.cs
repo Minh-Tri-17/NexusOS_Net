@@ -19,7 +19,7 @@ namespace NexusOS.API.Controllers
             {
                 ["employees"] = [Permissions.EmployeeCreate, Permissions.EmployeeUpdate],
                 ["candidates"] = [Permissions.CandidateCreate, Permissions.CandidateUpdate],
-                ["leave-requests"] = [Permissions.LeaveRequestCreate, Permissions.LeaveRequestUpdate],
+                ["leaves"] = [Permissions.LeaveCreate, Permissions.LeaveUpdate],
                 ["common"] = [Permissions.SystemSettingUpdate]
             };
 
@@ -28,7 +28,7 @@ namespace NexusOS.API.Controllers
             {
                 ["employees"] = [Permissions.EmployeeView],
                 ["candidates"] = [Permissions.CandidateView],
-                ["leave-requests"] = [Permissions.LeaveRequestView],
+                ["leaves"] = [Permissions.LeaveView],
                 ["common"] = [Permissions.SystemSettingView]
             };
 
@@ -37,7 +37,7 @@ namespace NexusOS.API.Controllers
             {
                 ["employees"] = [Permissions.EmployeeCreate, Permissions.EmployeeUpdate, Permissions.EmployeeDelete],
                 ["candidates"] = [Permissions.CandidateCreate, Permissions.CandidateUpdate, Permissions.CandidateDelete],
-                ["leave-requests"] = [Permissions.LeaveRequestCreate, Permissions.LeaveRequestUpdate, Permissions.LeaveRequestDelete],
+                ["leaves"] = [Permissions.LeaveCreate, Permissions.LeaveUpdate, Permissions.LeaveDelete],
                 ["common"] = [Permissions.SystemSettingUpdate]
             };
 

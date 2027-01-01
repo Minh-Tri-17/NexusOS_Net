@@ -7,13 +7,13 @@ using NexusOS.Util;
 
 namespace NexusOS.BLL.Services
 {
-    public class LeaveRequestService : BaseService<LeaveRequest, LeaveRequestModel>, ILeaveRequestService
+    public class LeaveService : BaseService<Leave, LeaveModel>, ILeaveService
     {
         #region Infrastructure
 
         private readonly IStorageService _storageService;
 
-        public LeaveRequestService(NexusOsContext context, ICurrentUserService currentUser,
+        public LeaveService(NexusOsContext context, ICurrentUserService currentUser,
             IStringLocalizer<SharedResource> localizer, IStorageService storageService) : base(context, currentUser, localizer)
         {
             _storageService = storageService;
@@ -23,18 +23,18 @@ namespace NexusOS.BLL.Services
 
         #region Default Operations
 
-        public override async Task<APIResults<LeaveRequestModel>> GetOne(Guid id)
+        public override async Task<APIResults<LeaveModel>> GetOne(Guid id)
         {
             var result = await base.GetOne(id);
             if (result.IsSuccess && result.Result != null)
             {
-                await PopulateMonthlyTotalDaysAsync(new List<LeaveRequestModel> { result.Result });
+                await PopulateMonthlyTotalDaysAsync(new List<LeaveModel> { result.Result });
             }
 
             return result;
         }
 
-        public override async Task<APIResults<PagingResults<LeaveRequestModel>>> GetPaging(FilterModel filter)
+        public override async Task<APIResults<PagingResults<LeaveModel>>> GetPaging(FilterModel filter)
         {
             var result = await base.GetPaging(filter);
             if (result.IsSuccess && result.Result != null && result.Result.Items.Count > 0)
@@ -45,7 +45,7 @@ namespace NexusOS.BLL.Services
             return result;
         }
 
-        public override async Task<APIResults<bool>> Update(LeaveRequestModel request)
+        public override async Task<APIResults<bool>> Update(LeaveModel request)
         {
             if (request == null)
                 return await base.Update(request!);
@@ -94,14 +94,14 @@ namespace NexusOS.BLL.Services
             return result;
         }
 
-        protected override IQueryable<LeaveRequestModel> ProjectToModel(IQueryable<LeaveRequest> query)
+        protected override IQueryable<LeaveModel> ProjectToModel(IQueryable<Leave> query)
         {
-            return query.Select(s => new LeaveRequestModel
+            return query.Select(s => new LeaveModel
             {
                 Id = s.Id,
                 EmployeeId = s.EmployeeId,
                 LeaveTypeId = s.LeaveTypeId,
-                LeaveRequestCode = s.LeaveRequestCode,
+                LeaveCode = s.LeaveCode,
                 StartDate = s.StartDate,
                 EndDate = s.EndDate,
                 TotalDays = s.TotalDays,
@@ -127,7 +127,7 @@ namespace NexusOS.BLL.Services
 
         #region Custom Operations
 
-        private async Task PopulateMonthlyTotalDaysAsync(List<LeaveRequestModel> items)
+        private async Task PopulateMonthlyTotalDaysAsync(List<LeaveModel> items)
         {
             var targets = items
                 .Where(x => x.EmployeeId.HasValue && x.StartDate.HasValue)

@@ -94,7 +94,7 @@ namespace NexusOS.BLL.Services
                     .AnyAsync(c => c.IsDelete != true
                         && ((c.Photo != null && c.Photo.ToLower() == canonicalUrl)
                             || (c.FileAttach != null && c.FileAttach.ToLower() == canonicalUrl))),
-                "leave-requests" => await _context.LeaveRequests.AsNoTracking()
+                "leaves" => await _context.Leaves.AsNoTracking()
                     .AnyAsync(l => l.IsDelete != true && l.FileAttach != null && l.FileAttach.ToLower() == canonicalUrl),
                 "common" => await _context.SystemSettings.AsNoTracking()
                     .AnyAsync(s => s.IsDelete != true && s.SettingValue != null && s.SettingValue.ToLower() == canonicalUrl),

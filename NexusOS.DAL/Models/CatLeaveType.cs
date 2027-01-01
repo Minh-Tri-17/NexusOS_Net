@@ -38,5 +38,5 @@ public partial class CatLeaveType
     public Guid? UpdatedBy { get; set; }
 
     [InverseProperty("LeaveType")]
-    public virtual ICollection<LeaveRequest> LeaveRequests { get; set; } = new List<LeaveRequest>();
+    public virtual ICollection<Leave> Leaves { get; set; } = new List<Leave>();
 }

@@ -27,6 +27,8 @@ public partial class NexusOsContext : DbContext
 
     public virtual DbSet<CatLeaveType> CatLeaveTypes { get; set; }
 
+    public virtual DbSet<CatOvertimeType> CatOvertimeTypes { get; set; }
+
     public virtual DbSet<CatProvince> CatProvinces { get; set; }
 
     public virtual DbSet<CatWard> CatWards { get; set; }
@@ -35,7 +37,7 @@ public partial class NexusOsContext : DbContext
 
     public virtual DbSet<Employee> Employees { get; set; }
 
-    public virtual DbSet<LeaveRequest> LeaveRequests { get; set; }
+    public virtual DbSet<Leave> Leaves { get; set; }
 
     public virtual DbSet<MailHistory> MailHistories { get; set; }
 
@@ -44,6 +46,8 @@ public partial class NexusOsContext : DbContext
     public virtual DbSet<NotificationHistory> NotificationHistories { get; set; }
 
     public virtual DbSet<NotificationTemplate> NotificationTemplates { get; set; }
+
+    public virtual DbSet<Overtime> Overtimes { get; set; }
 
     public virtual DbSet<Role> Roles { get; set; }
 
@@ -103,6 +107,11 @@ public partial class NexusOsContext : DbContext
             entity.Property(e => e.Id).ValueGeneratedNever();
         });
 
+        modelBuilder.Entity<CatOvertimeType>(entity =>
+        {
+            entity.Property(e => e.Id).ValueGeneratedNever();
+        });
+
         modelBuilder.Entity<CatProvince>(entity =>
         {
             entity.Property(e => e.Id).ValueGeneratedNever();
@@ -141,13 +150,13 @@ public partial class NexusOsContext : DbContext
             entity.HasOne(d => d.Ward).WithMany(p => p.Employees).HasConstraintName("FK_Employees_Cat_Wards");
         });
 
-        modelBuilder.Entity<LeaveRequest>(entity =>
+        modelBuilder.Entity<Leave>(entity =>
         {
             entity.Property(e => e.Id).ValueGeneratedNever();
 
-            entity.HasOne(d => d.Employee).WithMany(p => p.LeaveRequests).HasConstraintName("FK_LeaveRequests_Employees");
+            entity.HasOne(d => d.Employee).WithMany(p => p.Leaves).HasConstraintName("FK_Leaves_Employees");
 
-            entity.HasOne(d => d.LeaveType).WithMany(p => p.LeaveRequests).HasConstraintName("FK_LeaveRequests_Cat_LeaveTypes");
+            entity.HasOne(d => d.LeaveType).WithMany(p => p.Leaves).HasConstraintName("FK_Leaves_Cat_LeaveTypes");
         });
 
         modelBuilder.Entity<MailHistory>(entity =>
@@ -174,6 +183,15 @@ public partial class NexusOsContext : DbContext
         modelBuilder.Entity<NotificationTemplate>(entity =>
         {
             entity.Property(e => e.Id).ValueGeneratedNever();
+        });
+
+        modelBuilder.Entity<Overtime>(entity =>
+        {
+            entity.Property(e => e.Id).ValueGeneratedNever();
+
+            entity.HasOne(d => d.Employee).WithMany(p => p.Overtimes).HasConstraintName("FK_Overtimes_Employees");
+
+            entity.HasOne(d => d.OvertimeType).WithMany(p => p.Overtimes).HasConstraintName("FK_Overtimes_Cat_OvertimeTypes");
         });
 
         modelBuilder.Entity<Role>(entity =>

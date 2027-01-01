@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace NexusOS.DAL.Models;
 
-public partial class LeaveRequest
+public partial class Leave
 {
     [Key]
     public Guid Id { get; set; }
@@ -17,7 +17,7 @@ public partial class LeaveRequest
 
     [StringLength(50)]
     [Unicode(false)]
-    public string? LeaveRequestCode { get; set; }
+    public string? LeaveCode { get; set; }
 
     [Column(TypeName = "datetime")]
     public DateTime? StartDate { get; set; }
@@ -55,10 +55,10 @@ public partial class LeaveRequest
     public Guid? UpdatedBy { get; set; }
 
     [ForeignKey("EmployeeId")]
-    [InverseProperty("LeaveRequests")]
+    [InverseProperty("Leaves")]
     public virtual Employee? Employee { get; set; }
 
     [ForeignKey("LeaveTypeId")]
-    [InverseProperty("LeaveRequests")]
+    [InverseProperty("Leaves")]
     public virtual CatLeaveType? LeaveType { get; set; }
 }

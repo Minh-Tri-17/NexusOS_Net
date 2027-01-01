@@ -58,7 +58,7 @@ namespace NexusOS.MB
         public long MaxDocumentSizeBytes { get; set; } = 20 * 1024 * 1024; // 20 MB
         public List<string> AllowedImageExtensions { get; set; } = new() { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
         public List<string> AllowedDocumentExtensions { get; set; } = new() { ".pdf", ".doc", ".docx", ".xls", ".xlsx" };
-        public List<string> AllowedSubFolders { get; set; } = new() { "employees", "candidates", "leave-requests", "common" };
+        public List<string> AllowedSubFolders { get; set; } = new() { "employees", "candidates", "leaves", "common" };
     }
 
     public class FileUploadModel
@@ -107,6 +107,11 @@ namespace NexusOS.MB
 
     }
 
+    public partial class CatOvertimeTypeModel : CatOvertimeType
+    {
+
+    }
+
     public partial class CatContractTypeModel : CatContractType
     {
 
@@ -129,7 +134,7 @@ namespace NexusOS.MB
         public string? ManagerName { get; set; }
     }
 
-    public partial class LeaveRequestModel : LeaveRequest
+    public partial class LeaveModel : Leave
     {
         public string? LeaveTypeName { get; set; }
         public string? EmployeeName { get; set; }
@@ -137,6 +142,11 @@ namespace NexusOS.MB
         public decimal MonthlyTotalDays { get; set; }
         public int MonthlyCapPercent { get; set; }
         public string? MonthlyCapStatus { get; set; }
+    }
+
+    public partial class OvertimeModel : Overtime
+    {
+
     }
 
     public partial class ContractModel : Contract
